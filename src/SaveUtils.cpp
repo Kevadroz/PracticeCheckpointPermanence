@@ -142,8 +142,7 @@ bool internalImportLayers(asp::fs::PathView path) {
 		levelInfo, "Import Save Layers", "Import",
 		[levelInfo, unzip = std::move(unzip), isEditor](
 			std::map<unsigned int, SaveLayerInfo> selected,
-			std::map<unsigned int, SaveLayerInfo> selectedLdm,
-			std::move_only_function<void(bool)> layerCallback
+			std::map<unsigned int, SaveLayerInfo> selectedLdm, auto layerCallback
 		) mutable {
 			asp::fs::Path saveDir = Mod::get()->getSaveDir().append("saves/");
 

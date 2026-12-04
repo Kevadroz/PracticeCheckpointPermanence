@@ -99,14 +99,12 @@ void ModPlayLayer::switchCurrentCheckpoint(
 	if (irSetting == "Always")
 		immediateRestart = true;
 	else if (irSetting == "On Manager") {
-		CCScene* scene = CCScene::get();
-		if (scene != nullptr) {
+		if (CCScene* scene = CCScene::get())
 			for (CCNode* child : scene->getChildrenExt())
 				if (typeinfo_cast<CheckpointManager*>(child)) {
 					immediateRestart = true;
 					break;
 				}
-		}
 	} else if (irSetting == "On Pause")
 		immediateRestart = m_isPaused;
 
