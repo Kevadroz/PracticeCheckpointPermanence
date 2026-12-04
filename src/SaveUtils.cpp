@@ -217,8 +217,7 @@ void SaveUtils::exportLayers(LevelSaveInfo info) {
 		info, "Export Save Layers", "Export",
 		[info](
 			std::map<unsigned int, SaveLayerInfo> selected,
-			std::map<unsigned int, SaveLayerInfo> selectedLdm,
-			std::move_only_function<void(bool)> layerCallback
+			std::map<unsigned int, SaveLayerInfo> selectedLdm, auto layerCallback
 		) {
 			async::spawn(
 				[selected, selectedLdm, info] -> arc::Future<bool> {
