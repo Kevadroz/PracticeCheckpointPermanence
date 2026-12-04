@@ -77,6 +77,18 @@ SaveParser::fromPath(asp::fs::Path path, GJGameLevel* level, bool isEditor) {
 	return fromStream(stream, level, isEditor);
 }
 
+LoadError SaveParser::getErrorFromHeader(SaveHeader header) {
+	if (header.saveVersion < 3)
+		return LoadError::OutdatedData;
+	if (header.saveVersion > CURRENT_VERSION)
+		return LoadError::NewData;
+	if (header.gameVersion != Loader::get()->getGameVersion())
+		return LoadError::GameVersionMismatch;
+	if (header.savedPlatform != PLATFORM)
+		return LoadError::OtherPlatform;
+	return LoadError::None;
+}
+
 bool SaveParser::isErrorFallbackCapable(LoadError error) {
 	switch (error) {
 	case LoadError::GameVersionMismatch:

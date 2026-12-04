@@ -4,6 +4,7 @@
 
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/ui/Toggler.hpp>
+#include <asp/fs/fs.hpp>
 
 CheckpointManager* CheckpointManager::create() {
 	auto ret = new CheckpointManager;
@@ -59,15 +60,36 @@ bool CheckpointManager::init() {
 					}
 				);
 			else
-				FLAlertLayer::create(
+				createQuickPopup(
 					"No checkpoints", "Can't delete what doesn't exist!", "Ok"
-				)
-					->show();
+				);
 		}
 	);
 	m_deleteButton->setID("delete");
 	m_deleteButton->m_baseScale = .6;
 	m_deleteButton->setScale(.6);
+
+	CCSprite* importSprite =
+		CCSprite::createWithSpriteFrameName("GJ_importBtn_001.png");
+	m_importButton = CCMenuItemExt::createSpriteExtra(
+		importSprite,
+		[](CCMenuItemSpriteExtra* layersButton) { SaveUtils::importLayers(); }
+	);
+	m_importButton->setID("import-layers");
+	m_importButton->m_baseScale = .9;
+	m_importButton->setScale(.9);
+
+	CCSprite* exportSprite =
+		CCSprite::createWithSpriteFrameName("GJ_exportBtn_001.png");
+	m_exportButton = CCMenuItemExt::createSpriteExtra(
+		exportSprite, [this](CCMenuItemSpriteExtra* layersButton) {
+			ModPlayLayer* playLayer = static_cast<ModPlayLayer*>(PlayLayer::get());
+			SaveUtils::exportLayers(getLevelSaveInfo());
+		}
+	);
+	m_exportButton->setID("export-layers");
+	m_exportButton->m_baseScale = .9;
+	m_exportButton->setScale(.9);
 
 	if (!hasCheckpoints) {
 		m_deleteButton->setColor(ccc3(90, 90, 90));
@@ -157,6 +179,12 @@ bool CheckpointManager::init() {
 		m_deleteButton, Anchor::BottomRight, ccp(-3, 3)
 	);
 	m_buttonMenu->addChildAtPosition(
+		m_importButton, Anchor::BottomRight, ccp(-3, 65)
+	);
+	m_buttonMenu->addChildAtPosition(
+		m_exportButton, Anchor::BottomRight, ccp(-3, 35)
+	);
+	m_buttonMenu->addChildAtPosition(
 		m_previousLayerBtn, Anchor::Top, ccp(0, -45)
 	);
 	m_buttonMenu->addChildAtPosition(m_nextLayerBtn, Anchor::Top, ccp(0, -45));
@@ -183,7 +211,7 @@ bool CheckpointManager::init() {
 		errorBtnSpr, [playLayer](CCMenuItemSpriteExtra* errorButton) {
 			const char* text = getErrorMessage(playLayer->m_fields->m_loadError);
 
-			FLAlertLayer::create("Load Error", text, "Ok")->show();
+			createQuickPopup("Load Error", text, "Ok");
 		}
 	);
 	m_errorButton->setID("error-info");
@@ -300,8 +328,8 @@ void CheckpointManager::createList(bool resetPosition) {
 	m_listView->setSecondaryCellColor(ccc3(68, 91, 210));
 	m_listView->setZOrder(10);
 
-	CCNode* listContent = m_listView->getChildByIndex(0)->getChildByIndex(0);
 	if (carryPosition && checkpointArray->count() >= 5) {
+		CCNode* listContent = m_listView->getChildByIndex(0)->getChildByIndex(0);
 		listContent->setPositionY(contentPosition);
 		if (listContent->getPositionY() > 0)
 			listContent->setPositionY(0);
@@ -394,6 +422,10 @@ void CheckpointManager::updateUIElements(bool resetListPosition) {
 		m_nextLayerBtn->m_animationEnabled = true;
 		m_nextLayerBtn->setColor(ccc3(255, 255, 255));
 		m_nextLayerBtn->setOpacity(255);
+		m_exportButton->m_animationEnabled = true;
+		m_exportButton->setColor(ccc3(255, 255, 255));
+		m_exportButton->setOpacity(255);
+		m_exportButton->setEnabled(true);
 	} else {
 		m_previousLayerBtn->m_animationEnabled = false;
 		m_previousLayerBtn->setColor(ccc3(90, 90, 90));
@@ -401,6 +433,10 @@ void CheckpointManager::updateUIElements(bool resetListPosition) {
 		m_nextLayerBtn->m_animationEnabled = false;
 		m_nextLayerBtn->setColor(ccc3(90, 90, 90));
 		m_nextLayerBtn->setOpacity(200);
+		m_exportButton->m_animationEnabled = false;
+		m_exportButton->setColor(ccc3(90, 90, 90));
+		m_exportButton->setOpacity(200);
+		m_exportButton->setEnabled(false);
 	}
 	if (saveLayer > 0 && saveLayer < playLayer->m_fields->m_saveLayerCount) {
 		m_moveLayerBackBtn->m_animationEnabled = true;
@@ -566,6 +602,42 @@ void CheckpointManager::forceLoadPopup() {
 			playLayer->updateModUI();
 		}
 	);
+}
+
+LevelSaveInfo CheckpointManager::getLevelSaveInfo() {
+	ModPlayLayer* playLayer = static_cast<ModPlayLayer*>(PlayLayer::get());
+	if (playLayer == nullptr)
+		return LevelSaveInfo{MININT32, ""};
+	GJGameLevel* level = playLayer->m_level;
+
+	LevelSaveInfo levelInfo = LevelSaveInfo{
+		level->m_levelID, level->m_levelName,
+		level->m_levelType == GJLevelType::Editor
+	};
+
+	for (auto [ldm, list] :
+		  {std::make_pair(false, &levelInfo.standardLayers),
+			std::make_pair(true, &levelInfo.ldmLayers)}) {
+		unsigned int layerCount = playLayer->getSaveLayerCount(level, ldm);
+
+		for (unsigned int i = 0; i < layerCount; ++i) {
+			asp::fs::Path path = playLayer->getSavePath(level, ldm, i);
+
+			std::optional<SaveHeader> optionalHeader =
+				SaveParser::fromPath(path, level);
+			if (!optionalHeader.has_value())
+				continue;
+			auto header = optionalHeader.value();
+
+			SaveLayerInfo layerInfo = {
+				header, path, asp::fs::fileSize(path).unwrapOr(0)
+			};
+
+			list->push_back(layerInfo);
+		}
+	}
+
+	return levelInfo;
 }
 
 RenamePopup* RenamePopup::create(

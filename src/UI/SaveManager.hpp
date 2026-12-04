@@ -1,22 +1,9 @@
-#include "../SaveParser.hpp"
+#pragma once
+#include "../SaveUtils.hpp"
 
 #define LEVELS_PER_PAGE 10
 
 using namespace geode::prelude;
-
-struct SaveLayerInfo {
-	SaveHeader header;
-	asp::fs::Path filePath;
-};
-
-struct LevelSaveInfo {
-	int levelID;
-	std::string levelName;
-	std::vector<SaveLayerInfo> standardLayers = std::vector<SaveLayerInfo>();
-	std::vector<SaveLayerInfo> ldmLayers = std::vector<SaveLayerInfo>();
-
-	uintmax_t fullFileSize;
-};
 
 class SaveManager : public Popup {
 public:
@@ -26,6 +13,7 @@ public:
 	void previousPage();
 	void nextPage();
 
+	void updateSaveList();
 private:
 	unsigned int m_page = 0;
 	Label* m_pageLabel = nullptr;
@@ -53,6 +41,4 @@ private:
 
 	static std::vector<LevelSaveInfo> getSaveList();
 	static SaveHeader parseSaveFile(std::string path);
-
-	static std::string byteSizeAsFormattedString(uintmax_t size);
 };

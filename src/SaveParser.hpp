@@ -1,3 +1,4 @@
+#pragma once
 #include "SerialStream.hpp"
 
 using namespace geode::prelude;
@@ -52,6 +53,8 @@ SaveHeader fromStream(
 std::optional<SaveHeader> fromPath(
 	asp::fs::Path path, GJGameLevel* level = nullptr, bool isEditor = false
 );
+
+LoadError getErrorFromHeader(SaveHeader header);
 
 bool isErrorFallbackCapable(LoadError error);
 }; // namespace SaveParser

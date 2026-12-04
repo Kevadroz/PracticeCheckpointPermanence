@@ -1,5 +1,6 @@
 #include "PlayLayer.hpp"
 #include "../UI/CheckpointManager.hpp"
+#include "../UI/LayerSelector.hpp"
 #include "UILayer.hpp"
 
 $execute {
@@ -294,7 +295,7 @@ void ModPlayLayer::registerKeybindListeners() {
 		[this](Keybind const& keybind, bool down, bool repeat, double timestamp) {
 			if (isPersistentSystemActive() && down && keybindsAvailable()) {
 				previousSaveLayer();
-				updateCheckpointManager(true);
+				updateCheckpointManager(true, true);
 				return true;
 			}
 			return false;
@@ -306,7 +307,7 @@ void ModPlayLayer::registerKeybindListeners() {
 		[this](Keybind const& keybind, bool down, bool repeat, double timestamp) {
 			if (isPersistentSystemActive() && down && keybindsAvailable()) {
 				nextSaveLayer();
-				updateCheckpointManager(true);
+				updateCheckpointManager(true, true);
 				return true;
 			}
 			return false;
@@ -381,7 +382,7 @@ void ModPlayLayer::updateModUI() {
 	container->setOpacity(container->getOpacity());
 }
 
-void ModPlayLayer::updateCheckpointManager(bool fullUpdate) {
+void ModPlayLayer::updateCheckpointManager(bool fullUpdate, bool resetList) {
 	CCScene* scene = CCScene::get();
 	if (scene == nullptr)
 		return;
@@ -391,9 +392,9 @@ void ModPlayLayer::updateCheckpointManager(bool fullUpdate) {
 			CheckpointManager* manager = typeinfo_cast<CheckpointManager*>(layer)
 		) {
 			if (fullUpdate)
-				manager->updateUIElements(true);
+				manager->updateUIElements(resetList);
 			else
-				manager->createList(false);
+				manager->createList(resetList);
 		}
 }
 
@@ -472,9 +473,12 @@ bool ModPlayLayer::keybindsAvailable() {
 	if (scene == nullptr)
 		return false;
 
-	for (CCNode* layer : scene->getChildrenExt())
+	for (CCNode* layer : scene->getChildrenExt()) {
 		if (typeinfo_cast<RenamePopup*>(layer))
 			return false;
+		if (typeinfo_cast<LayerSelector*>(layer))
+			return false;
+	}
 
 	return true;
 }

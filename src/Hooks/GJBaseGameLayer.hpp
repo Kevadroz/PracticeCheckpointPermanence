@@ -1,3 +1,4 @@
+#pragma once
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
 using namespace geode::prelude;

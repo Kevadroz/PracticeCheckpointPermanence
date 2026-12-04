@@ -1,5 +1,6 @@
 #pragma once
 #include "../PersistentCheckpoint.hpp"
+#include "../SaveUtils.hpp"
 
 using namespace geode::prelude;
 
@@ -23,6 +24,8 @@ private:
 	float m_popupWidth = 300.0f;
 
 	CCMenuItemSpriteExtra* m_deleteButton = nullptr;
+	CCMenuItemSpriteExtra* m_importButton = nullptr;
+	CCMenuItemSpriteExtra* m_exportButton = nullptr;
 	CCMenuItemSpriteExtra* m_forceLoadButton = nullptr;
 	Label* m_saveLayerLabel = nullptr;
 	CCMenuItemSpriteExtra* m_previousLayerBtn = nullptr;
@@ -37,6 +40,8 @@ private:
 	Ref<CCArray> m_cellsArray = CCArray::create();
 
 	void forceLoadPopup();
+
+	LevelSaveInfo getLevelSaveInfo();
 
 	static const char* getErrorMessage(LoadError error);
 };

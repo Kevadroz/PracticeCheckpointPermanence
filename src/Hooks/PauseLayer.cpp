@@ -64,11 +64,10 @@ void ModPauseLayer::customSetup() {
 						}
 					);
 				else
-					FLAlertLayer::create(
+					createQuickPopup(
 						"Persistent Checkpoints",
 						"Open in practice mode to manage checkpoints.", "Ok"
-					)
-						->show();
+					);
 			}
 		}
 	);

@@ -139,15 +139,24 @@ asp::fs::Path ModPlayLayer::getSavePath() {
 }
 
 asp::fs::Path ModPlayLayer::getSavePath(
-	GJGameLevel* level, bool lowDetail, unsigned int saveLayer
+	GJGameLevel* level, bool lowDetail, unsigned int saveLayer, bool noID
+) {
+	bool isEditor = level->m_levelType == GJLevelType::Editor;
+
+	return getSavePath(
+		isEditor ? EditorIDs::getID(level) : level->m_levelID, isEditor,
+		lowDetail, saveLayer, noID
+	);
+}
+
+asp::fs::Path ModPlayLayer::getSavePath(
+	int levelID, bool isEditor, bool lowDetail, unsigned int saveLayer, bool noID
 ) {
 	std::string savePath =
 		fmt::format("{}/saves/", Mod::get()->getSaveDir().string());
 
-	if (level->m_levelType == GJLevelType::Editor)
-		savePath.append(fmt::format("editor/{}", EditorIDs::getID(level)));
-	else
-		savePath.append(fmt::to_string(level->m_levelID.value()));
+	if (!noID)
+		savePath.append(fmt::format("{}{}", isEditor ? "editor/" : "", levelID));
 
 	if (lowDetail)
 		savePath.append("-lowDetail");

@@ -44,7 +44,7 @@ class $modify(ModPlayLayer, PlayLayer) {
 	// Custom
 	void registerKeybindListeners();
 	void updateModUI();
-	void updateCheckpointManager(bool fullUpdate = false);
+	void updateCheckpointManager(bool fullUpdate = false, bool resetList = false);
 	void triggerHideMenuLayers();
 	bool isPersistentSystemActive();
 	bool isModUIVisible();
@@ -59,8 +59,14 @@ class $modify(ModPlayLayer, PlayLayer) {
 	void unloadPersistentCheckpoints();
 
 	asp::fs::Path getSavePath();
-	static asp::fs::Path
-	getSavePath(GJGameLevel* level, bool lowDetail, unsigned int saveLayer);
+	static asp::fs::Path getSavePath(
+		GJGameLevel* level, bool lowDetail, unsigned int saveLayer,
+		bool noID = false
+	);
+	static asp::fs::Path getSavePath(
+		int levelID, bool isEditor, bool lowDetail, unsigned int saveLayer,
+		bool noID = false
+	);
 
 	// Checkpoints
 	void nextCheckpoint();
@@ -89,6 +95,9 @@ class $modify(ModPlayLayer, PlayLayer) {
 	void swapSaveLayers(unsigned int left, unsigned int right);
 	void updateSaveLayerCount();
 	static unsigned int getSaveLayerCount(GJGameLevel* level, bool lowDetail);
+	static unsigned int getSaveLayerCount(
+		int levelID, bool isEditor, bool lowDetail, GJGameLevel* level = nullptr
+	);
 
 	static void onModify(auto& self) {
 		if (!self.setHookPriorityPost(

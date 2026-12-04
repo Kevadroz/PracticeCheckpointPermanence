@@ -1,3 +1,4 @@
+#pragma once
 #include <Geode/modify/GameLevelManager.hpp>
 
 using namespace geode::prelude;

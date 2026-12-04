@@ -1,3 +1,4 @@
+#pragma once
 #include <Geode/modify/PlayerObject.hpp>
 
 using namespace geode::prelude;

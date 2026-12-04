@@ -26,7 +26,7 @@ bool SaveManager::init() {
 		CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
 	CCMenuItemSpriteExtra* infoBtn = CCMenuItemExt::createSpriteExtra(
 		infoBtnSprite, [](CCMenuItemSpriteExtra* sender) {
-			FLAlertLayer::create(
+			createQuickPopup(
 				"Save Manager",
 				"<cy>Checkpoint</c> - The total number of Persistent Checkpoints\n"
 				"<cb>Folder</c> - Normal save layers\n"
@@ -36,11 +36,18 @@ bool SaveManager::init() {
 				"<co>Orange Exclamations</c> - A save layer can only be loaded in "
 				"fallback mode, two if this is the case for all save layers\n",
 				"Ok"
-			)
-				->show();
+			);
 		}
 	);
 	infoBtn->setID("info");
+
+	CCSprite* importSprite =
+		CCSprite::createWithSpriteFrameName("GJ_importBtn_001.png");
+	CCMenuItemSpriteExtra* importButton = CCMenuItemExt::createSpriteExtra(
+		importSprite,
+		[](CCMenuItemSpriteExtra* layersButton) { SaveUtils::importLayers(); }
+	);
+	importButton->setID("import-layers");
 
 	m_pageLabel = Label::create("Page 0/0", "bigFont.fnt");
 	m_pageLabel->setID("page-label");
@@ -95,7 +102,8 @@ bool SaveManager::init() {
 
 	m_listContainer->addChildAtPosition(m_emptyListLabel, Anchor::Center);
 
-	m_buttonMenu->addChildAtPosition(infoBtn, Anchor::BottomRight);
+	m_buttonMenu->addChildAtPosition(infoBtn, Anchor::TopRight);
+	m_buttonMenu->addChildAtPosition(importButton, Anchor::BottomRight);
 	m_buttonMenu->addChildAtPosition(
 		m_previousPageBtn, Anchor::TopLeft, ccp(25, -50)
 	);
@@ -111,9 +119,7 @@ bool SaveManager::init() {
 	);
 	m_mainLayer->addChildAtPosition(m_listContainer, Anchor::Top, ccp(0, -73));
 
-	m_saveList = getSaveList();
-
-	createList();
+	updateSaveList();
 
 	ListBorders* borders = ListBorders::create();
 	borders->setID("borders");
@@ -123,9 +129,6 @@ bool SaveManager::init() {
 		"darkGrayNegativeBorderTop.png"_spr, "darkGrayNegativeBorderSide.png"_spr
 	);
 	m_listContainer->addChildAtPosition(borders, Anchor::Center);
-
-	updatePageUI();
-	updateGeneralInfoUI();
 
 	return true;
 }
@@ -179,7 +182,13 @@ CCNode* SaveManager::createLevelCell(LevelSaveInfo info) {
 	nameLabel->setAnchorPoint(ccp(0, .5));
 	nameLabel->setScale(.75);
 
-	std::string fileSizeString = byteSizeAsFormattedString(info.fullFileSize);
+	unsigned int fullFileSize = 0;
+	for (std::vector<SaveLayerInfo> layers :
+		  {info.standardLayers, info.ldmLayers})
+		for (SaveLayerInfo layer : layers)
+			fullFileSize += layer.fileSize;
+	std::string fileSizeString =
+		SaveUtils::byteSizeAsFormattedString(fullFileSize);
 
 	unsigned int totalCheckpointCount = 0;
 	unsigned int criticalErrorCount = 0;
@@ -341,8 +350,18 @@ CCNode* SaveManager::createLevelCell(LevelSaveInfo info) {
 	removeBtn->m_baseScale = .9;
 	removeBtn->setScale(.9);
 
+	CCSprite* exportSprite =
+		CCSprite::createWithSpriteFrameName("GJ_exportBtn_001.png");
+	CCMenuItemSpriteExtra* exportButton = CCMenuItemExt::createSpriteExtra(
+		exportSprite, [this, info](CCMenuItemSpriteExtra* layersButton) {
+			SaveUtils::exportLayers(info);
+		}
+	);
+	exportButton->setID("export-layers");
+
 	menu->addChildAtPosition(nameLabel, Anchor::Left, ccp(5, 12));
 	menu->addChildAtPosition(detailMenu, Anchor::Left, ccp(5, -12));
+	menu->addChildAtPosition(exportButton, Anchor::Right, ccp(-62, 0));
 	menu->addChildAtPosition(removeBtn, Anchor::Right, ccp(-25, 0));
 
 	menu->updateLayout();
@@ -395,10 +414,20 @@ void SaveManager::nextPage() {
 	updatePageUI();
 }
 
+void SaveManager::updateSaveList() {
+	m_saveList = getSaveList();
+	updateGeneralInfoUI();
+	updatePageUI();
+	createList();
+}
+
 void SaveManager::updateGeneralInfoUI() {
 	uintmax_t totalFileSize = 0;
 	for (LevelSaveInfo info : m_saveList)
-		totalFileSize += info.fullFileSize;
+		for (std::vector<SaveLayerInfo> layers :
+			  {info.standardLayers, info.ldmLayers})
+			for (SaveLayerInfo layer : layers)
+				totalFileSize += layer.fileSize;
 
 	unsigned int pageLevelStart = m_page * LEVELS_PER_PAGE;
 	m_levelCountLabel->setString(
@@ -412,7 +441,9 @@ void SaveManager::updateGeneralInfoUI() {
 			.c_str()
 	);
 	m_totalSizeLabel->setString(
-		fmt::format("Total:\n{}", byteSizeAsFormattedString(totalFileSize))
+		fmt::format(
+			"Total:\n{}", SaveUtils::byteSizeAsFormattedString(totalFileSize)
+		)
 			.c_str()
 	);
 
@@ -490,20 +521,21 @@ std::vector<LevelSaveInfo> SaveManager::getSaveList() {
 				continue;
 			int levelID = levelIDResult.value();
 
-			SaveLayerInfo saveLayerInfo = SaveLayerInfo{save.first, path};
+			SaveLayerInfo saveLayerInfo = SaveLayerInfo{
+				save.first, path, asp::fs::fileSize(save.second.path).unwrapOr(0)
+			};
 
 			LevelSaveInfo* info =
 				&levelList
 					 ->try_emplace(
-						 levelID, LevelSaveInfo{levelID, save.first.levelName}
+						 levelID,
+						 LevelSaveInfo{levelID, save.first.levelName, isEditor}
 					 )
 					 .first->second;
 
 			std::vector<SaveLayerInfo>* layers =
 				lowDetail ? &info->ldmLayers : &info->standardLayers;
 			layers->push_back(saveLayerInfo);
-
-			info->fullFileSize += asp::fs::fileSize(save.second.path).unwrapOr(0);
 		}
 	}
 
@@ -515,25 +547,4 @@ std::vector<LevelSaveInfo> SaveManager::getSaveList() {
 		levelList.push_back(level.second);
 
 	return levelList;
-}
-
-std::string SaveManager::byteSizeAsFormattedString(uintmax_t size) {
-	std::string sizeString;
-	if (size < 1024)
-		sizeString = fmt::format("{} B", size);
-	else {
-		double aproximatedFilesize = ((float)size) / 1024.0;
-		if (aproximatedFilesize < 1024.0)
-			sizeString = fmt::format("{:.2f} KiB", aproximatedFilesize);
-		else {
-			aproximatedFilesize /= 1024.0;
-			if (aproximatedFilesize < 1024.0)
-				sizeString = fmt::format("{:.2f} MiB", aproximatedFilesize);
-			else
-				sizeString =
-					fmt::format("{:.2f} GiB", aproximatedFilesize / 1024.0);
-		}
-	}
-
-	return sizeString;
 }

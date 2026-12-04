@@ -1,3 +1,4 @@
+#pragma once
 #include <Geode/modify/LevelBrowserLayer.hpp>
 
 using namespace geode::prelude;

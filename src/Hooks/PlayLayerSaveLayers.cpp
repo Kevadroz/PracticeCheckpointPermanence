@@ -120,11 +120,20 @@ void ModPlayLayer::updateSaveLayerCount() {
 
 unsigned int
 ModPlayLayer::getSaveLayerCount(GJGameLevel* level, bool lowDetail) {
+	return getSaveLayerCount(0, false, lowDetail, level);
+}
+
+unsigned int ModPlayLayer::getSaveLayerCount(
+	int levelID, bool isEditor, bool lowDetail, GJGameLevel* level
+) {
 	unsigned int saveLayerCount = 0;
 
 	while (true) {
 		std::optional<SaveHeader> optionalHeader = SaveParser::fromPath(
-			getSavePath(level, lowDetail, saveLayerCount), level
+			level != nullptr
+				? getSavePath(level, lowDetail, saveLayerCount)
+				: getSavePath(levelID, isEditor, lowDetail, saveLayerCount),
+			level
 		);
 
 		if (!optionalHeader.has_value())
