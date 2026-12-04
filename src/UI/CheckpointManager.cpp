@@ -607,7 +607,7 @@ void CheckpointManager::forceLoadPopup() {
 LevelSaveInfo CheckpointManager::getLevelSaveInfo() {
 	ModPlayLayer* playLayer = static_cast<ModPlayLayer*>(PlayLayer::get());
 	if (playLayer == nullptr)
-		return LevelSaveInfo{MININT32, ""};
+		return LevelSaveInfo{-1, ""};
 	GJGameLevel* level = playLayer->m_level;
 
 	LevelSaveInfo levelInfo = LevelSaveInfo{
