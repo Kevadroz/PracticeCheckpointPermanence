@@ -7,7 +7,7 @@
 	},
 	"id": "kevadroz.practicecheckpointpermanence",
 	"name": "Practice Checkpoint Permanence",
-	"version": "v2.0.0-alpha.4",
+	"version": "v2.0.0-alpha.5",
 	"developer": "Kevadroz",
 	"description": "Make checkpoints that persist across sessions",
 	"links": {
@@ -19,7 +19,7 @@
 		"utility"
 	],
 	"dependencies": {
-		"geode.node-ids": ">=1.24.0-beta.1",
+		"geode.node-ids": ">=1.24.0",
 		"cvolton.level-id-api": ">=2.1.0"
 	},
 	"incompatibilities": {
