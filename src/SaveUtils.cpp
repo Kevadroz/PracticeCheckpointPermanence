@@ -339,6 +339,10 @@ void SaveUtils::transferLdm(LevelSaveInfo info, bool ldm) {
 				SaveHeader newHeader = header;
 				newHeader.saveVersion = CURRENT_VERSION;
 				newHeader.gameVersion = Loader::get()->getGameVersion();
+				if (header.saveVersion < 5)
+					newHeader.levelID = info.levelID;
+				newHeader.ldm = ldm;
+
 				SaveParser::intoStream(out, newHeader);
 
 				std::vector<PersistentCheckpoint*> checkpoints;

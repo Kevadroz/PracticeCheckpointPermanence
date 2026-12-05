@@ -62,10 +62,7 @@ void PersistentCheckpoint::storeData(
 	//  Custom Data end
 
 	startPos->setSettings(spSettings);
-	startPos->setStartPos(
-		playLayer->m_gameState.m_cameraPosition +
-		ccp(playLayer->m_cameraWidth / 2, playLayer->m_cameraHeight / 2)
-	);
+	startPos->setStartPos(m_fallbackData.cameraPosition.value());
 
 	m_fallbackData.startPos = startPos;
 

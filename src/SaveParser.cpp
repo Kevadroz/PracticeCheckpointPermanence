@@ -67,11 +67,14 @@ SaveHeader SaveParser::fromStream(
 		}
 
 		if (saveVersion >= 5) {
-			if (ldm != level->m_lowDetailMode)
+			if (ldm != level->m_lowDetailModeToggled)
 				loadError = LoadError::LDMMismatch;
 
 			if (levelID != level->m_levelID)
 				loadError = LoadError::LevelIDMismatch;
+		} else {
+			levelID = level->m_levelID;
+			ldm = level->m_lowDetailModeToggled;
 		}
 	}
 
@@ -126,7 +129,7 @@ bool SaveParser::isErrorFallbackCapable(LoadError error) {
 	case LoadError::GameVersionMismatch:
 	case LoadError::LevelVersionMismatch:
 	case LoadError::OtherPlatform:
-	case LoadError::Crash:
+	case LoadError::LDMMismatch:
 	case LoadError::ForcedFallback:
 		return true;
 	default:
