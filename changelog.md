@@ -1,4 +1,7 @@
 ## 2.0.0-alpha.6 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-alpha.6) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-alpha.6) )
+- Improve error handling on import / export
+
+## 2.0.0-alpha.5 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-alpha.5) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-alpha.5) )
 - Added Save sharing (import and export layers) \[[Issue #57](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/57)\]
 - Fixed disabling practice mode on Integrated Normal Mode increasing the attempt count twice \[[PR #66](https://github.com/Kevadroz/PracticeCheckpointPermanence/pull/66), by [0x5abe](https://github.com/0x5abe)\]
 
