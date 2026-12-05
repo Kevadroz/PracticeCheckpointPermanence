@@ -9,6 +9,31 @@
 
 #define FORMAT_VERSION 1
 
+#define IMPORT_VALUE(M, N, T, K)                                               \
+	Result<T> N##Res = M.get<T>(K);                                             \
+	if (readKeyErrorHandler(N##Res, K))                                         \
+		return false;                                                            \
+	T N = N##Res.unwrap();
+
+static auto exportErrorHandler = [](auto err) {
+	log::error("Error exporting layer: {}", err);
+	createQuickPopup(
+		"Export error", "Couldn't export the save layers, check the logs", "Ok"
+	);
+};
+
+static auto readKeyErrorHandler = [](auto err, const char* key) {
+	if (err.isErr()) {
+		log::error("Error reading key '{}': {}", key, err.unwrapErr());
+		createQuickPopup(
+			"Import error", "Couldn't read the bundle's metadata, check the logs",
+			"Ok"
+		);
+	}
+
+	return err.isErr();
+};
+
 bool internalExportLayers(
 	asp::fs::PathView path, int levelID, std::string levelName, bool isEditor,
 	std::map<unsigned int, SaveLayerInfo> standardLayers,
@@ -46,7 +71,7 @@ bool internalExportLayers(
 	if (!isEditor)
 		metadata.set("level-id", levelID);
 
-	zip.add("metadata.json", metadata.dump()).unwrap();
+	zip.add("metadata.json", metadata.dump()).inspectErr(exportErrorHandler);
 
 	for (auto [layers, ldm] :
 		  {std::make_pair(standardLayers, false),
@@ -62,7 +87,8 @@ bool internalExportLayers(
 			asp::fs::Path filename =
 				fmt::format("{}{}.pcp", ldm ? "ldm-" : "", zipIndex);
 
-			zip.add(filename.filename()->string(), data).unwrap();
+			zip.add(filename.filename()->string(), data)
+				.inspectErr(exportErrorHandler);
 
 			zipIndex++;
 		}
@@ -95,48 +121,51 @@ bool internalImportLayers(asp::fs::PathView path) {
 	}
 	matjson::Value metadata = metadataResult.unwrap();
 
-	LevelSaveInfo levelInfo;
-	bool isEditor;
-	try {
-		unsigned int bversion =
-			metadata.get<unsigned int>("format-version").unwrap();
-		isEditor = metadata.get<bool>("is-editor").unwrap();
-		int levelID =
-			isEditor ? INT_MIN : metadata.get<unsigned int>("level-id").unwrap();
-		std::string levelName = metadata.get<std::string>("level-name").unwrap();
+	IMPORT_VALUE(metadata, bversion, unsigned int, "format-version");
+	IMPORT_VALUE(metadata, isEditor, bool, "is-editor");
 
-		if (isEditor && playLayer != nullptr)
-			levelID = EditorIDs::getID(playLayer->m_level);
-
-		std::vector<SaveLayerInfo> standardLayers;
-		std::vector<SaveLayerInfo> ldmLayers;
-
-		for (auto [list, layerKey] :
-			  {std::make_pair(&ldmLayers, "ldm-layers"),
-				std::make_pair(&standardLayers, "hdm-layers")}) {
-			std::vector<matjson::Value> layersJson =
-				metadata.get<std::vector<matjson::Value>>(layerKey).unwrap();
-			for (matjson::Value layerJson : layersJson) {
-				SaveLayerInfo layerInfo = {
-					{LoadError::None,
-					 layerJson.get<unsigned int>("save-version").unwrap(),
-					 layerJson.get<std::string>("game-version").unwrap(),
-					 layerJson.get<char>("platform").unwrap(), 0,
-					 layerJson.get<unsigned int>("checkpoint-count").unwrap(),
-					 levelName},
-					"",
-					layerJson.get<uintmax_t>("file-size").unwrap(),
-				};
-				layerInfo.header.loadError =
-					SaveParser::getErrorFromHeader(layerInfo.header);
-				list->push_back(layerInfo);
-			}
-		}
-
-		levelInfo = {levelID, levelName, isEditor, standardLayers, ldmLayers};
-	} catch (UnwrapException e) {
-		log::error("Error reading Save Bundle metadata: {}", e);
+	int levelID = INT_MIN;
+	if (!isEditor) {
+		IMPORT_VALUE(metadata, levelID, int, "level-id");
 	}
+
+	IMPORT_VALUE(metadata, levelName, std::string, "level-name");
+
+	if (isEditor && playLayer != nullptr)
+		levelID = EditorIDs::getID(playLayer->m_level);
+
+	std::vector<SaveLayerInfo> standardLayers;
+	std::vector<SaveLayerInfo> ldmLayers;
+
+	for (auto [list, layerKey] :
+		  {std::make_pair(&ldmLayers, "ldm-layers"),
+			std::make_pair(&standardLayers, "hdm-layers")}) {
+		IMPORT_VALUE(metadata, layersJson, std::vector<matjson::Value>, layerKey);
+
+		for (matjson::Value layerJson : layersJson) {
+			IMPORT_VALUE(layerJson, saveVers, unsigned int, "save-version");
+			IMPORT_VALUE(layerJson, gameVer, std::string, "game-version");
+			IMPORT_VALUE(layerJson, platform, char, "platform");
+			IMPORT_VALUE(
+				layerJson, checkpointCount, unsigned int, "checkpoint-count"
+			);
+			IMPORT_VALUE(layerJson, fileSize, unsigned int, "file-size");
+
+			SaveLayerInfo layerInfo = {
+				{LoadError::None, saveVers, gameVer, platform, 0, checkpointCount,
+				 levelName},
+				"",
+				fileSize,
+			};
+			layerInfo.header.loadError =
+				SaveParser::getErrorFromHeader(layerInfo.header);
+			list->push_back(layerInfo);
+		}
+	}
+
+	LevelSaveInfo levelInfo = {
+		levelID, levelName, isEditor, standardLayers, ldmLayers
+	};
 
 	Ref<LayerSelector> selector = LayerSelector::create(
 		levelInfo, "Import Save Layers", "Import",
@@ -160,7 +189,9 @@ bool internalImportLayers(asp::fs::PathView path) {
 						levelInfo.levelID, isEditor, ldm, layerCount
 					);
 
-					unzip.extractTo(filename, path).unwrap();
+					unzip.extractTo(filename, path).inspectErr([](auto err) {
+						log::error("Error importing layer: {}", err);
+					});
 				}
 			}
 
@@ -187,7 +218,8 @@ bool internalImportLayers(asp::fs::PathView path) {
 		) {
 			createQuickPopup(
 				"Import Editor PCP Bundle",
-				"This bundle is for an editor level, it can only be imported from "
+				"This bundle is for an editor level, it can only be imported "
+				"from "
 				"the checkpoint manager with the level open.",
 				"Ok"
 			);
