@@ -806,5 +806,9 @@ const char* CheckpointManager::getErrorMessage(LoadError error) {
 	case LoadError::ForcedFallback:
 		return "Fallback mode is forcibly enabled. You can disable it in the mod "
 				 "settings";
+	case LoadError::LevelIDMismatch:
+		return "The save file is for another level.";
+	case LoadError::LDMMismatch:
+		return "The save file is for the opposite detail mode.";
 	}
 }

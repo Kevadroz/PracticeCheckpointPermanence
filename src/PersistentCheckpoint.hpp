@@ -21,14 +21,22 @@ struct FallbackData {
 	Ref<StartPosObject> startPos = nullptr;
 
 	float p1XVelocity;
+	float p1Rotation = 0;
+	float p1RotationSpeed = 0;
+	bool p1Ground = true;
+
 	CCPoint p2Velocity;
 	CCPoint p2Position;
 	StartPosGameModes p2Gamemode;
 	bool p2IsMini;
 	bool p2IsFlipped;
 	bool p2IsReverseGameplay;
+	float p2Rotation = 0;
+	float p2RotationSpeed = 0;
+	bool p2Ground = true;
 
 	bool freeMode;
+	std::optional<CCPoint> cameraPosition = std::nullopt;
 };
 
 struct CheckpointStyle {

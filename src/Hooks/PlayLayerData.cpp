@@ -26,8 +26,8 @@ void ModPlayLayer::serializeCheckpoints() {
 	SaveParser::intoStream(
 		stream,
 		{LoadError::None, CURRENT_VERSION, Loader::get()->getGameVersion(),
-		 PLATFORM, m_level->m_levelVersion, editorHash, checkpointCount,
-		 m_level->m_levelName}
+		 PLATFORM, checkpointCount, m_level->m_levelID, m_level->m_levelName,
+		 m_level->m_levelVersion, editorHash, m_lowDetailMode}
 	);
 
 	for (PersistentCheckpoint* checkpoint : CCArrayExt<PersistentCheckpoint*>(

@@ -41,6 +41,8 @@ void PersistentCheckpoint::storeData(
 
 	// Custom Data
 	m_fallbackData.p1XVelocity = p1Checkpoint->m_yVelocity;
+	m_fallbackData.p1Rotation = p1Checkpoint->m_rotation;
+	m_fallbackData.p1Ground = p1Checkpoint->m_touchingGround;
 
 	if (isDual) {
 		m_fallbackData.p2Velocity =
@@ -50,11 +52,20 @@ void PersistentCheckpoint::storeData(
 		m_fallbackData.p2IsMini = p2Checkpoint->m_isMini;
 		m_fallbackData.p2IsFlipped = p2Checkpoint->m_isUpsideDown;
 		m_fallbackData.p2IsReverseGameplay = p2Checkpoint->m_isGoingLeft;
+		m_fallbackData.p2Rotation = p2Checkpoint->m_rotation;
+		m_fallbackData.p2Ground = p2Checkpoint->m_touchingGround;
 	}
-	// Custom Data end
+
+	m_fallbackData.cameraPosition =
+		playLayer->m_gameState.m_cameraPosition +
+		ccp(playLayer->m_cameraWidth / 2, playLayer->m_cameraHeight / 2);
+	//  Custom Data end
 
 	startPos->setSettings(spSettings);
-	startPos->setStartPos(m_objectPos);
+	startPos->setStartPos(
+		playLayer->m_gameState.m_cameraPosition +
+		ccp(playLayer->m_cameraWidth / 2, playLayer->m_cameraHeight / 2)
+	);
 
 	m_fallbackData.startPos = startPos;
 
@@ -136,6 +147,9 @@ void PersistentCheckpoint::serializeExternal(OutStream& out) {
 	// Custom Data
 	CCPoint p1Velocity(m_fallbackData.p1XVelocity, settings->m_yVelocity);
 	out << p1Velocity;
+	out << m_fallbackData.p1Rotation;
+	out << m_fallbackData.p1RotationSpeed;
+	out << m_fallbackData.p1Ground;
 
 	if (settings->m_startDual) {
 		int p2Gamemode = (int)m_fallbackData.p2Gamemode;
@@ -146,9 +160,13 @@ void PersistentCheckpoint::serializeExternal(OutStream& out) {
 		out << m_fallbackData.p2IsMini;
 		out << m_fallbackData.p2IsFlipped;
 		out << m_fallbackData.p2IsReverseGameplay;
+		out << m_fallbackData.p2Rotation;
+		out << m_fallbackData.p2RotationSpeed;
+		out << m_fallbackData.p2Ground;
 	}
 
 	out << m_fallbackData.freeMode;
+	out << m_fallbackData.cameraPosition;
 }
 
 void PersistentCheckpoint::deserializeExternal(
@@ -191,6 +209,11 @@ void PersistentCheckpoint::deserializeExternal(
 	// Custom Data
 
 	m_fallbackData.p1XVelocity = p1Velocity.x;
+	if (header.saveVersion >= 5) {
+		in >> m_fallbackData.p1Rotation;
+		in >> m_fallbackData.p1RotationSpeed;
+		in >> m_fallbackData.p1Ground;
+	}
 
 	if (settings->m_startDual) {
 		int p2Gamemode;
@@ -201,12 +224,19 @@ void PersistentCheckpoint::deserializeExternal(
 		in >> m_fallbackData.p2IsMini;
 		in >> m_fallbackData.p2IsFlipped;
 		in >> m_fallbackData.p2IsReverseGameplay;
+		if (header.saveVersion >= 5) {
+			in >> m_fallbackData.p2Rotation;
+			in >> m_fallbackData.p2RotationSpeed;
+			in >> m_fallbackData.p2Ground;
+		}
 
 		m_fallbackData.p2Gamemode = (StartPosGameModes)p2Gamemode;
 	}
 
 	in >> m_fallbackData.freeMode;
-	if (header.saveVersion < 4) {
+	if (header.saveVersion >= 5)
+		in >> m_fallbackData.cameraPosition;
+	else if (header.saveVersion < 4) {
 		in.ignore(sizeof(CCPoint));
 		in.ignore(sizeof(CCPoint));
 		in.ignore(sizeof(float));
@@ -214,7 +244,8 @@ void PersistentCheckpoint::deserializeExternal(
 	// Custom Data end
 
 	startPos->setSettings(settings);
-	startPos->setStartPos(m_objectPos);
+
+	startPos->setStartPos(m_fallbackData.cameraPosition.value_or(m_objectPos));
 
 	m_fallbackData.startPos = startPos;
 }

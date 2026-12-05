@@ -10,15 +10,17 @@ SaveHeader SaveParser::fromStream(
 	unsigned int saveVersion;
 	std::string gameVersion;
 	char platform;
+	unsigned int checkpointCount;
+	int levelID = 0;
+	std::string levelName;
 	int levelVersion = 0;
 	size_t levelStringHash = 0;
-	std::string levelName;
-	unsigned int checkpointCount;
+	bool ldm = false;
 
 	stream.read(loadedHeader, sizeof(loadedHeader));
 	if (strcmp(loadedHeader, SAVE_HEADER) != 0 && !ignoreVerification)
-		return SaveHeader{LoadError::BadFile, 0, "Unknown", PLATFORM, 0, 0, 0,
-								"Unknown"};
+		return SaveHeader{LoadError::BadFile, 0, "Unknown", PLATFORM, 0, 0,
+								"Unknown",			  0, 0,			 false};
 
 	stream >> saveVersion;
 
@@ -28,8 +30,8 @@ SaveHeader SaveParser::fromStream(
 		loadError = LoadError::NewData;
 
 	if (loadError != LoadError::None && !ignoreVerification)
-		return SaveHeader{loadError, saveVersion, "Unknown", PLATFORM,
-								0,			  0,				0,			  "Unknown"};
+		return SaveHeader{loadError, saveVersion, "Unknown", PLATFORM, 0,
+								0,			  "Unknown",	0,			  0,			false};
 
 	bool isEditorLevel =
 		level ? level->m_levelType == GJLevelType::Editor : isEditor;
@@ -42,6 +44,11 @@ SaveHeader SaveParser::fromStream(
 		stream >> levelStringHash;
 	stream >> levelName;
 	stream >> checkpointCount;
+
+	if (saveVersion >= 5) {
+		stream >> levelID;
+		stream >> ldm;
+	}
 
 	if (gameVersion != Loader::get()->getGameVersion())
 		loadError = LoadError::GameVersionMismatch;
@@ -58,13 +65,22 @@ SaveHeader SaveParser::fromStream(
 			if (levelStringHash != currentHash)
 				loadError = LoadError::LevelVersionMismatch;
 		}
+
+		if (saveVersion >= 5) {
+			if (ldm != level->m_lowDetailMode)
+				loadError = LoadError::LDMMismatch;
+
+			if (levelID != level->m_levelID)
+				loadError = LoadError::LevelIDMismatch;
+		}
 	}
 
 	if (ignoreVerification)
 		loadError = LoadError::None;
 
-	return SaveHeader{loadError,	  saveVersion,		 gameVersion,		platform,
-							levelVersion, levelStringHash, checkpointCount, levelName};
+	return SaveHeader{loadError,		  saveVersion, gameVersion, platform,
+							checkpointCount, levelID,		levelName,	 levelVersion,
+							levelStringHash, ldm};
 }
 
 std::optional<SaveHeader>
@@ -89,6 +105,8 @@ void SaveParser::intoStream(OutStream& stream, SaveHeader header) {
 		stream << header.levelHash;
 	stream << header.levelName;
 	stream << header.checkpointCount;
+	stream << header.levelID;
+	stream << header.ldm;
 }
 
 LoadError SaveParser::getErrorFromHeader(SaveHeader header) {

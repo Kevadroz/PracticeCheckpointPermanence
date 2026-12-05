@@ -210,7 +210,13 @@ void ModUILayer::updateSwitcher() {
 	case LoadError::ForcedFallback:
 		errorString = "FALLBACK";
 		break;
-	default:
+	case LoadError::LevelIDMismatch:
+		errorString = "LEVEL ID";
+		break;
+	case LoadError::LDMMismatch:
+		errorString = "WRONG DM";
+		break;
+	case LoadError::None:
 		break;
 	}
 

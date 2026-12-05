@@ -18,17 +18,21 @@ using namespace geode::prelude;
 #endif
 
 #define SAVE_HEADER "PCP SAVE FILE"
-#define CURRENT_VERSION 4
+#define CURRENT_VERSION 5
 
 enum class LoadError : char {
 	None,
 	Crash,
+	BadFile,
+
+	OtherPlatform,
 	GameVersionMismatch,
 	OutdatedData,
 	NewData,
-	OtherPlatform,
+
 	LevelVersionMismatch,
-	BadFile,
+	LevelIDMismatch,
+	LDMMismatch,
 
 	ForcedFallback,
 };
@@ -39,11 +43,13 @@ struct SaveHeader {
 	unsigned int saveVersion;
 	std::string gameVersion;
 	char savedPlatform;
-	int levelVersion;
-	size_t levelHash;
 	unsigned int checkpointCount;
 
+	int levelID;
 	std::string levelName;
+	int levelVersion;
+	size_t levelHash;
+	bool ldm;
 };
 
 namespace SaveParser {

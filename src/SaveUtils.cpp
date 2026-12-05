@@ -137,10 +137,13 @@ bool internalImportLayers(asp::fs::PathView path) {
 	std::vector<SaveLayerInfo> standardLayers;
 	std::vector<SaveLayerInfo> ldmLayers;
 
-	for (auto [list, layerKey] :
-		  {std::make_pair(&ldmLayers, "ldm-layers"),
-			std::make_pair(&standardLayers, "hdm-layers")}) {
-		IMPORT_VALUE(metadata, layersJson, std::vector<matjson::Value>, layerKey);
+	for (auto [list, ldm] :
+		  {std::make_pair(&standardLayers, false),
+			std::make_pair(&ldmLayers, true)}) {
+		IMPORT_VALUE(
+			metadata, layersJson, std::vector<matjson::Value>,
+			ldm ? "ldm-layers" : "hdm-layers"
+		);
 
 		for (matjson::Value layerJson : layersJson) {
 			IMPORT_VALUE(layerJson, saveVers, unsigned int, "save-version");
@@ -152,8 +155,8 @@ bool internalImportLayers(asp::fs::PathView path) {
 			IMPORT_VALUE(layerJson, fileSize, unsigned int, "file-size");
 
 			SaveLayerInfo layerInfo = {
-				{LoadError::None, saveVers, gameVer, platform, 0, 0,
-				 checkpointCount, levelName},
+				{LoadError::None, saveVers, gameVer, platform, checkpointCount,
+				 levelID, levelName, 0, 0, ldm},
 				"",
 				fileSize,
 			};

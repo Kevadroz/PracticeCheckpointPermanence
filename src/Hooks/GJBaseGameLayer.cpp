@@ -17,12 +17,18 @@ void ModGJBaseGameLayer::loadStartPosObject(StartPosObject* spObject) {
 				m_player1->setPosition(checkpoint->m_objectPos);
 				m_player1->m_position = checkpoint->m_objectPos;
 				m_player1->m_platformerXVelocity = fallbackData.p1XVelocity;
+				m_player1->setRotation(fallbackData.p1Rotation);
+				m_player1->m_rotationSpeed = fallbackData.p1RotationSpeed;
+				m_player1->m_touchingGround = fallbackData.p1Ground;
 
 				if (fallbackData.startPos->m_startSettings->m_startDual) {
 					m_player2->setPosition(fallbackData.p2Position);
 					m_player2->m_position = fallbackData.p2Position;
 					m_player2->setYVelocity(fallbackData.p2Velocity.y, 0);
 					m_player2->m_platformerXVelocity = fallbackData.p2Velocity.x;
+					m_player2->setRotation(fallbackData.p2Rotation);
+					m_player2->m_rotationSpeed = fallbackData.p2RotationSpeed;
+					m_player2->m_touchingGround = fallbackData.p2Ground;
 
 					switch (fallbackData.p2Gamemode) {
 					case StartPosGameModes::Normal:
@@ -75,6 +81,8 @@ void ModGJBaseGameLayer::loadStartPosObject(StartPosObject* spObject) {
 					playLayer->m_fields->m_holdedFallbackObjects.push_back(portal);
 				}
 
-				break;
+				return;
 			}
+
+	GJBaseGameLayer::loadStartPosObject(spObject);
 }
