@@ -24,6 +24,7 @@ private:
 	float m_popupWidth = 300.0f;
 
 	CCMenuItemSpriteExtra* m_deleteButton = nullptr;
+	CCMenuItemSpriteExtra* m_ldmTransferButton = nullptr;
 	CCMenuItemSpriteExtra* m_importButton = nullptr;
 	CCMenuItemSpriteExtra* m_exportButton = nullptr;
 	CCMenuItemSpriteExtra* m_forceLoadButton = nullptr;

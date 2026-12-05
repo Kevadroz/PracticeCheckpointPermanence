@@ -152,8 +152,8 @@ bool internalImportLayers(asp::fs::PathView path) {
 			IMPORT_VALUE(layerJson, fileSize, unsigned int, "file-size");
 
 			SaveLayerInfo layerInfo = {
-				{LoadError::None, saveVers, gameVer, platform, 0, checkpointCount,
-				 levelName},
+				{LoadError::None, saveVers, gameVer, platform, 0, 0,
+				 checkpointCount, levelName},
 				"",
 				fileSize,
 			};
@@ -199,6 +199,7 @@ bool internalImportLayers(asp::fs::PathView path) {
 				ModPlayLayer* playLayer =
 					static_cast<ModPlayLayer*>(PlayLayer::get())
 			) {
+				playLayer->updateSaveLayerCount();
 				playLayer->updateModUI();
 				playLayer->updateCheckpointManager(true, false);
 			}
@@ -302,6 +303,70 @@ void SaveUtils::importLayers() {
 				internalImportLayers(path.value());
 		}
 	);
+}
+
+void SaveUtils::transferLdm(LevelSaveInfo info, bool ldm) {
+	unsigned int layerCount =
+		ldm ? info.ldmLayers.size() : info.standardLayers.size();
+	(ldm ? info.ldmLayers : info.standardLayers).clear();
+	LayerSelector::create(
+		info, "Transfer Save Layers", "Transfer",
+		[ldm, info, layerCount](
+			std::map<unsigned int, SaveLayerInfo> selected,
+			std::map<unsigned int, SaveLayerInfo> selectedLdm, auto layerCallback
+		) {
+			unsigned int currentLayerCount = layerCount;
+			for (auto [index, layer] : ldm ? selected : selectedLdm) {
+				InStream in(layer.filePath);
+				SaveHeader header =
+					SaveParser::fromStream(in, nullptr, info.isEditor);
+				if (
+					header.loadError != LoadError::None &&
+					!SaveParser::isErrorFallbackCapable(header.loadError)
+				)
+					continue;
+
+				OutStream out(
+					ModPlayLayer::getSavePath(
+						info.levelID, info.isEditor, ldm, currentLayerCount
+					)
+				);
+				currentLayerCount++;
+
+				SaveHeader newHeader = header;
+				newHeader.saveVersion = CURRENT_VERSION;
+				newHeader.gameVersion = Loader::get()->getGameVersion();
+				SaveParser::intoStream(out, newHeader);
+
+				std::vector<PersistentCheckpoint*> checkpoints;
+				for (unsigned int i = header.checkpointCount; i > 0; i--) {
+					PersistentCheckpoint* checkpoint =
+						PersistentCheckpoint::create();
+					checkpoint->deserializeExternal(in, header);
+					checkpoint->m_isDegraded = true;
+					checkpoint->serializeExternal(out);
+					checkpoints.push_back(checkpoint);
+				}
+				for (PersistentCheckpoint* checkpoint : checkpoints)
+					checkpoint->serialize(out);
+			}
+
+			if (
+				ModPlayLayer* playLayer =
+					static_cast<ModPlayLayer*>(PlayLayer::get())
+			) {
+				playLayer->updateSaveLayerCount();
+				playLayer->updateModUI();
+				playLayer->updateCheckpointManager(true, false);
+			}
+			if (CCScene* scene = CCScene::get())
+				for (CCNode* layer : scene->getChildrenExt())
+					if (SaveManager* manager = typeinfo_cast<SaveManager*>(layer))
+						manager->updateSaveList();
+
+			layerCallback(true);
+		}
+	)->show();
 }
 
 std::string SaveUtils::byteSizeAsFormattedString(uintmax_t size) {

@@ -10,14 +10,14 @@ SaveHeader SaveParser::fromStream(
 	unsigned int saveVersion;
 	std::string gameVersion;
 	char platform;
-	unsigned int levelVersion;
-	size_t levelStringHash;
+	int levelVersion = 0;
+	size_t levelStringHash = 0;
 	std::string levelName;
 	unsigned int checkpointCount;
 
 	stream.read(loadedHeader, sizeof(loadedHeader));
 	if (strcmp(loadedHeader, SAVE_HEADER) != 0 && !ignoreVerification)
-		return SaveHeader{LoadError::BadFile, 0, "Unknown", PLATFORM, 0, 0,
+		return SaveHeader{LoadError::BadFile, 0, "Unknown", PLATFORM, 0, 0, 0,
 								"Unknown"};
 
 	stream >> saveVersion;
@@ -29,7 +29,7 @@ SaveHeader SaveParser::fromStream(
 
 	if (loadError != LoadError::None && !ignoreVerification)
 		return SaveHeader{loadError, saveVersion, "Unknown", PLATFORM,
-								0,			  0,				"Unknown"};
+								0,			  0,				0,			  "Unknown"};
 
 	bool isEditorLevel =
 		level ? level->m_levelType == GJLevelType::Editor : isEditor;
@@ -63,8 +63,8 @@ SaveHeader SaveParser::fromStream(
 	if (ignoreVerification)
 		loadError = LoadError::None;
 
-	return SaveHeader{loadError,	  saveVersion,		 gameVersion, platform,
-							levelVersion, checkpointCount, levelName};
+	return SaveHeader{loadError,	  saveVersion,		 gameVersion,		platform,
+							levelVersion, levelStringHash, checkpointCount, levelName};
 }
 
 std::optional<SaveHeader>
@@ -75,6 +75,20 @@ SaveParser::fromPath(asp::fs::Path path, GJGameLevel* level, bool isEditor) {
 	InStream stream(path.string());
 
 	return fromStream(stream, level, isEditor);
+}
+
+void SaveParser::intoStream(OutStream& stream, SaveHeader header) {
+	char saveHeader[] = SAVE_HEADER;
+	stream.write(saveHeader, sizeof(saveHeader));
+	stream << header.saveVersion;
+	stream << header.gameVersion;
+	stream << header.savedPlatform;
+	if (header.levelHash == 0)
+		stream << header.levelVersion;
+	else
+		stream << header.levelHash;
+	stream << header.levelName;
+	stream << header.checkpointCount;
 }
 
 LoadError SaveParser::getErrorFromHeader(SaveHeader header) {

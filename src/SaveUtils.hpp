@@ -18,5 +18,6 @@ struct LevelSaveInfo {
 namespace SaveUtils {
 void exportLayers(LevelSaveInfo info);
 void importLayers();
+void transferLdm(LevelSaveInfo info, bool ldm);
 std::string byteSizeAsFormattedString(uintmax_t size);
 } // namespace SaveUtils

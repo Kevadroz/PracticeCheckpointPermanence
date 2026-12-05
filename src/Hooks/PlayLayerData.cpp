@@ -15,27 +15,20 @@ void ModPlayLayer::serializeCheckpoints() {
 		return;
 	}
 
-	char platform = PLATFORM;
-	unsigned int saveVersion = CURRENT_VERSION;
-	std::string gameVersion = Loader::get()->getGameVersion();
-
 	OutStream stream(getSavePath().string());
 
-	char header[] = SAVE_HEADER;
-	stream.write(header, sizeof(header));
-	stream << saveVersion;
-	stream << gameVersion;
-	stream << platform;
-	if (m_level->m_levelType != GJLevelType::Editor)
-		stream << m_level->m_levelVersion;
-	else {
+	size_t editorHash = 0;
+	if (m_level->m_levelType == GJLevelType::Editor) {
 		if (!m_fields->m_levelStringHash.has_value())
 			m_fields->m_levelStringHash = c_stringHasher(m_level->m_levelString);
-
-		stream << m_fields->m_levelStringHash.value();
+		editorHash = m_fields->m_levelStringHash.value();
 	}
-	stream << m_level->m_levelName;
-	stream << checkpointCount;
+	SaveParser::intoStream(
+		stream,
+		{LoadError::None, CURRENT_VERSION, Loader::get()->getGameVersion(),
+		 PLATFORM, m_level->m_levelVersion, editorHash, checkpointCount,
+		 m_level->m_levelName}
+	);
 
 	for (PersistentCheckpoint* checkpoint : CCArrayExt<PersistentCheckpoint*>(
 			  m_fields->m_persistentCheckpointArray

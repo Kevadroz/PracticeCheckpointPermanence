@@ -69,6 +69,30 @@ bool CheckpointManager::init() {
 	m_deleteButton->m_baseScale = .6;
 	m_deleteButton->setScale(.6);
 
+	CCSprite* ldmTransferSprite = CircleButtonSprite::createWithSpriteFrameName(
+		"ldmLayerTransfer.png"_spr, 1.f / .65f, CircleBaseColor::Green,
+		CircleBaseSize::Tiny
+	);
+	m_ldmTransferButton = CCMenuItemExt::createSpriteExtra(
+		ldmTransferSprite,
+		[this, playLayer](CCMenuItemSpriteExtra* layersButton) {
+			SaveUtils::transferLdm(getLevelSaveInfo(), playLayer->m_lowDetailMode);
+		}
+	);
+	m_ldmTransferButton->setID("ldm-transfer-layers");
+	m_ldmTransferButton->m_baseScale = .9;
+	m_ldmTransferButton->setScale(.9);
+	if (
+		playLayer->getSaveLayerCount(
+			playLayer->m_level, !playLayer->m_lowDetailMode
+		) <= 0
+	) {
+		m_ldmTransferButton->m_animationEnabled = false;
+		m_ldmTransferButton->setColor(ccc3(90, 90, 90));
+		m_ldmTransferButton->setOpacity(200);
+		m_ldmTransferButton->setEnabled(false);
+	}
+
 	CCSprite* importSprite =
 		CCSprite::createWithSpriteFrameName("GJ_importBtn_001.png");
 	m_importButton = CCMenuItemExt::createSpriteExtra(
@@ -177,6 +201,9 @@ bool CheckpointManager::init() {
 	);
 	m_buttonMenu->addChildAtPosition(
 		m_deleteButton, Anchor::BottomRight, ccp(-3, 3)
+	);
+	m_buttonMenu->addChildAtPosition(
+		m_ldmTransferButton, Anchor::BottomRight, ccp(-3, 95)
 	);
 	m_buttonMenu->addChildAtPosition(
 		m_importButton, Anchor::BottomRight, ccp(-3, 65)

@@ -39,7 +39,8 @@ struct SaveHeader {
 	unsigned int saveVersion;
 	std::string gameVersion;
 	char savedPlatform;
-	unsigned int levelVersion;
+	int levelVersion;
+	size_t levelHash;
 	unsigned int checkpointCount;
 
 	std::string levelName;
@@ -53,6 +54,8 @@ SaveHeader fromStream(
 std::optional<SaveHeader> fromPath(
 	asp::fs::Path path, GJGameLevel* level = nullptr, bool isEditor = false
 );
+
+void intoStream(OutStream& stream, SaveHeader header);
 
 LoadError getErrorFromHeader(SaveHeader header);
 
