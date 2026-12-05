@@ -99,17 +99,7 @@ void ModPlayLayer::deserializeCheckpoints(bool ignoreVerification) {
 	}
 
 	for (PersistentCheckpoint* checkpoint : checkpoints) {
-		// try {
 		checkpoint->deserialize(stream, header, this);
-		// } catch (...) { // TODO maybe implement exception logging
-		// 	unloadPersistentCheckpoints();
-		// 	log::error("Exception thrown while loading checkpoint");
-
-		// 	stream.end();
-
-		// 	m_fields->m_loadError = LoadError::Crash;
-		// 	return;
-		// }
 
 		checkpoint->setupPhysicalObject();
 		storePersistentCheckpoint(checkpoint, false);

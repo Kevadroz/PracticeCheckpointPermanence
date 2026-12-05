@@ -93,8 +93,7 @@ bool ModUIPOptionsLayer::init() {
 		std::max(mod->getSettingValue<float>("switcher-icon-active-opacity"), .3f)
 	);
 
-	Label* switcherScaleLabel =
-		Label::create("Switcher Scale:", "chatFont.fnt");
+	Label* switcherScaleLabel = Label::create("Switcher Scale:", "chatFont.fnt");
 	switcherScaleLabel->setID("switcher_scale_label"_spr);
 
 	if (pui) {
@@ -128,12 +127,7 @@ bool ModUIPOptionsLayer::init() {
 	);
 
 	m_fields->m_switcherScaleInput->setCallback([this](std::string value) {
-		float scale;
-		try {
-			scale = numFromString<float>(value).unwrapOr(SWITCHER_SCALE);
-		} catch (std::invalid_argument) {
-			scale = SWITCHER_SCALE;
-		};
+		float scale = numFromString<float>(value).unwrapOr(SWITCHER_SCALE);
 
 		m_fields->m_switcherMenu->setScale(scale);
 		updateSwitcherScaleSlider(scale);
