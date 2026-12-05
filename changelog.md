@@ -1,3 +1,6 @@
+## 2.0.0-beta.2 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.2) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.2) )
+- Fix some incomplete verifications causing some layers to not load at all
+
 ## 2.0.0-beta.1 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.1) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.1) )
 - Implement ldm <--> hdm save layer transfer \[[Issue #15](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/15)\]
 - Improve Save format and fallback data
