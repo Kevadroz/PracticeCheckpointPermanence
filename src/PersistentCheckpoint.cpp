@@ -62,9 +62,9 @@ void PersistentCheckpoint::storeData(
 	//  Custom Data end
 
 	startPos->setSettings(spSettings);
-	startPos->setStartPos(m_fallbackData.cameraPosition.value());
-
 	m_fallbackData.startPos = startPos;
+
+	setupFallbackData();
 
 	if (checkpoint->m_physicalCheckpointObject != nullptr) {
 		m_objectPos = checkpoint->m_physicalCheckpointObject->m_startPosition;
@@ -139,7 +139,7 @@ void PersistentCheckpoint::serializeExternal(OutStream& out) {
 	// Space reserved, but I don't think that this is possible.
 	out << settings->m_targetOrder;
 
-	out << m_checkpoint->m_gameState.m_currentChannel;
+	out << settings->m_targetChannel;
 
 	// Custom Data
 	CCPoint p1Velocity(m_fallbackData.p1XVelocity, settings->m_yVelocity);
@@ -162,7 +162,8 @@ void PersistentCheckpoint::serializeExternal(OutStream& out) {
 		out << m_fallbackData.p2Ground;
 	}
 
-	out << m_fallbackData.freeMode;
+	out << settings->m_freeMode; // Used to be custom data
+
 	out << m_fallbackData.cameraPosition;
 }
 
@@ -230,7 +231,8 @@ void PersistentCheckpoint::deserializeExternal(
 		m_fallbackData.p2Gamemode = (StartPosGameModes)p2Gamemode;
 	}
 
-	in >> m_fallbackData.freeMode;
+	in >> settings->m_freeMode; // Used to be custom data
+
 	if (header.saveVersion >= 5)
 		in >> m_fallbackData.cameraPosition;
 	else if (header.saveVersion < 4) {
@@ -241,10 +243,9 @@ void PersistentCheckpoint::deserializeExternal(
 	// Custom Data end
 
 	startPos->setSettings(settings);
-
-	startPos->setStartPos(m_fallbackData.cameraPosition.value_or(m_objectPos));
-
 	m_fallbackData.startPos = startPos;
+
+	setupFallbackData();
 }
 
 void PersistentCheckpoint::setupPhysicalObject() {
@@ -366,6 +367,18 @@ CheckpointStyle PersistentCheckpoint::getStyle(bool active) {
 	}
 
 	return CheckpointStyle{baseFrame, colorFrame, color};
+}
+
+void PersistentCheckpoint::setupFallbackData() {
+	if (m_fallbackData.cameraPosition.has_value()) {
+		CCPoint cameraCenter = m_fallbackData.cameraPosition.value();
+		m_fallbackData.startPos->setStartPos(
+			m_fallbackData.startPos->m_startSettings->m_rotateGameplay
+				? ccp(cameraCenter.x, m_objectPos.y)
+				: ccp(m_objectPos.x, cameraCenter.y)
+		);
+	} else
+		m_fallbackData.startPos->setStartPos(m_objectPos);
 }
 
 StartPosGameModes

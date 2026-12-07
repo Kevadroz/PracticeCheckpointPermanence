@@ -35,7 +35,6 @@ struct FallbackData {
 	float p2RotationSpeed = 0;
 	bool p2Ground = true;
 
-	bool freeMode;
 	std::optional<CCPoint> cameraPosition = std::nullopt;
 };
 
@@ -79,4 +78,7 @@ public:
 
 	static StartPosGameModes
 	getGamemodeFromCheckpoint(PlayerCheckpoint* checkpoint);
+
+private:
+	void setupFallbackData();
 };

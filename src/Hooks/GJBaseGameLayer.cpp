@@ -68,19 +68,6 @@ void ModGJBaseGameLayer::loadStartPosObject(StartPosObject* spObject) {
 					m_player2->doReversePlayer(fallbackData.p2IsReverseGameplay);
 				}
 
-				if (fallbackData.freeMode) {
-					TeleportPortalObject* portal = TeleportPortalObject::create(
-						"edit_eGameRotBtn_001.png", true
-					);
-					portal->m_cameraIsFreeMode = true;
-
-					portal->m_cameraEasingValue = 10;
-					portal->m_cameraPaddingValue = .5f;
-
-					playerWillSwitchMode(m_player1, portal);
-					playLayer->m_fields->m_holdedFallbackObjects.push_back(portal);
-				}
-
 				return;
 			}
 }
