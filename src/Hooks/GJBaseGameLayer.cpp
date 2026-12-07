@@ -83,6 +83,4 @@ void ModGJBaseGameLayer::loadStartPosObject(StartPosObject* spObject) {
 
 				return;
 			}
-
-	GJBaseGameLayer::loadStartPosObject(spObject);
 }
