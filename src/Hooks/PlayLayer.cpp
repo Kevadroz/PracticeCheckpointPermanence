@@ -244,10 +244,7 @@ void ModPlayLayer::registerKeybindListeners() {
 		[this](Keybind const& keybind, bool down, bool repeat, double timestamp) {
 			if (isPersistentSystemActive() && down && keybindsAvailable()) {
 				if (!repeat) {
-					if (m_fields->m_ghostActiveCheckpoint != 0)
-						removeGhostPersistentCheckpoint();
-					else if (m_fields->m_activeCheckpoint != 0)
-						removeCurrentPersistentCheckpoint();
+					removeCurrentPersistentCheckpoint();
 
 					updateCheckpointManager();
 				}

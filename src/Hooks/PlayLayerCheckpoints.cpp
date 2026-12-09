@@ -288,7 +288,9 @@ void ModPlayLayer::removeCurrentPersistentCheckpoint() {
 		return;
 	}
 
-	if (m_fields->m_activeCheckpoint > 0) {
+	if (m_fields->m_ghostActiveCheckpoint != 0) {
+		removeGhostPersistentCheckpoint();
+	} else if (m_fields->m_activeCheckpoint != 0) {
 		PersistentCheckpoint* checkpoint = static_cast<PersistentCheckpoint*>(
 			m_fields->m_persistentCheckpointArray->objectAtIndex(
 				m_fields->m_activeCheckpoint - 1
