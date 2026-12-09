@@ -1,6 +1,7 @@
 ## Unreleased
 - Fix 32 bit Android support \[[Issue #75](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/75)\]
-- Fix ghost activated checkpoints not being removable with the ui buttons
+- Fix ghost activated checkpoints not being removable with the ui buttons \[[Issue #75](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/75)\]
+- Fix broken practice button opacity on some platforms \[[Issue #75](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/75)\]
 
 ## 2.0.0-beta.3 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.3) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.3) )
 - Fix startposes loading twice \[[Issue #73](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/73)\]

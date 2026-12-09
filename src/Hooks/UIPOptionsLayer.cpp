@@ -198,9 +198,14 @@ void ModUIPOptionsLayer::onClose(CCObject* sender) {
 		playSwitcher->setPosition(m_fields->m_switcherMenu->getPosition());
 		playSwitcher->setScale(m_fields->m_switcherMenu->getScaleX());
 
-		GLubyte opacity = GameManager::get()->m_practiceOpacity * 255;
-		uiLayer->m_fields->m_createCheckpointButton->setOpacity(opacity);
-		uiLayer->m_fields->m_removeCheckpointButton->setOpacity(opacity);
+		if (
+			cocos2d::CCNodeRGBA* button =
+				typeinfo_cast<CCNodeRGBA*>(m_practiceNode->getChildByIndex(0))
+		) {
+			GLubyte opacity = button->getOpacity();
+			uiLayer->m_fields->m_createCheckpointButton->setOpacity(opacity);
+			uiLayer->m_fields->m_removeCheckpointButton->setOpacity(opacity);
+		}
 	}
 
 	UIPOptionsLayer::onClose(sender);

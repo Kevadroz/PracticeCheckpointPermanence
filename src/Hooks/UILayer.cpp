@@ -373,10 +373,17 @@ createCheckpointCreateButton(CCNode* sibling, ModPlayLayer* playLayer) {
 		createButtonBindsLabel(button, "keybind-create-checkpoint", false);
 #endif
 
-	button->setCascadeOpacityEnabled(true);
-	button->setOpacity(GameManager::get()->m_practiceOpacity * 255);
-
 	sibling->getParent()->addChild(button);
+
+	button->setCascadeOpacityEnabled(true);
+
+	GLubyte opacity = 255;
+	if (playLayer != nullptr)
+		opacity =
+			static_cast<CCNodeRGBA*>(sibling->getChildByIndex(0))->getOpacity();
+	else
+		opacity = static_cast<CCNodeRGBA*>(sibling)->getOpacity();
+	button->setOpacity(opacity);
 
 	return button;
 }
@@ -407,10 +414,17 @@ createCheckpointRemoveButton(CCNode* sibling, ModPlayLayer* playLayer) {
 		createButtonBindsLabel(button, "keybind-remove-checkpoint", true);
 #endif
 
-	button->setCascadeOpacityEnabled(true);
-	button->setOpacity(GameManager::get()->m_practiceOpacity * 255);
-
 	sibling->getParent()->addChild(button);
+
+	button->setCascadeOpacityEnabled(true);
+
+	GLubyte opacity = 255;
+	if (playLayer != nullptr)
+		opacity =
+			static_cast<CCNodeRGBA*>(sibling->getChildByIndex(0))->getOpacity();
+	else
+		opacity = static_cast<CCNodeRGBA*>(sibling)->getOpacity();
+	button->setOpacity(opacity);
 
 	return button;
 }
