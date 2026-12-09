@@ -1,7 +1,7 @@
 #pragma once
 
 class OutStream {
-	std::ofstream stream;
+	std::fstream stream;
 
 public:
 	OutStream(asp::fs::Path path);
@@ -20,7 +20,7 @@ public:
 };
 
 class InStream {
-	std::ifstream stream;
+	std::fstream stream;
 
 public:
 	InStream(asp::fs::Path path);

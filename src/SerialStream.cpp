@@ -10,11 +10,11 @@
 #define SREAD(val) stream.read(reinterpret_cast<char*>(&val), sizeof(val))
 
 OutStream::OutStream(asp::fs::Path path) {
-	stream.open(path.toStdPath().unwrap(), std::ios::binary | std::ios::trunc);
+	stream.open(path.toStdPath().unwrap(), std::ios::binary | std::ios::trunc | std::ios::out);
 }
 
 InStream::InStream(asp::fs::Path path) {
-	stream.open(path.toStdPath().unwrap(), std::ios::binary);
+	stream.open(path.toStdPath().unwrap(), std::ios::binary | std::ios::in);
 }
 
 OutStream::~OutStream() { stream.close(); }
