@@ -36,6 +36,16 @@
 		}
 	},
 	"settings": {
+		"shortcuts": {
+			"type": "button",
+			"buttons": {
+				"open-save-manager": "Open Save Manager"
+			}
+		},
+		"title-general": {
+			"name": "General",
+			"type": "title"
+		},
 		"practice-buttons-position": {
 			"name": "Position of Practice Buttons",
 			"type": "string",

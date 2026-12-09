@@ -1,3 +1,5 @@
+#include "UI/SaveManager.hpp"
+
 #include <Geode/Geode.hpp>
 #include <asp/fs/fs.hpp>
 
@@ -9,4 +11,11 @@ $execute {
 		.inspectErr([](asp::fs::Error err) {
 			log::warn("Cannot create save directories: {}", err);
 		});
+
+	ButtonSettingPressedEventV3(Mod::get(), "shortcuts")
+		.listen([](auto buttonKey) {
+			if (buttonKey == "open-save-manager")
+				SaveManager::create()->show();
+		})
+		.leak();
 }
