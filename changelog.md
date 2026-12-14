@@ -1,4 +1,4 @@
-## Unreleased
+## 2.0.0-beta.5 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.5) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.5) )
 - Fix editor levels failing to export from the checkpoint manager \[[Issue #76](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/76)\]
 
 ## 2.0.0-beta.4 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.4) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.4) )
