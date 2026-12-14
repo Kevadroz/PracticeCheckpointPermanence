@@ -4,6 +4,9 @@
 
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/ui/Toggler.hpp>
+
+#include <cvolton.level-id-api/EditorIDs.hpp>
+
 #include <asp/fs/fs.hpp>
 
 CheckpointManager* CheckpointManager::create() {
@@ -637,10 +640,15 @@ LevelSaveInfo CheckpointManager::getLevelSaveInfo() {
 		return LevelSaveInfo{INT_MIN, ""};
 	GJGameLevel* level = playLayer->m_level;
 
-	LevelSaveInfo levelInfo = LevelSaveInfo{
-		level->m_levelID, level->m_levelName,
-		level->m_levelType == GJLevelType::Editor
-	};
+	bool isEditor = level->m_levelType == GJLevelType::Editor;
+	int levelID;
+	if (isEditor)
+		levelID = EditorIDs::getID(level);
+	else
+		levelID = level->m_levelID;
+
+	LevelSaveInfo levelInfo =
+		LevelSaveInfo{levelID, level->m_levelName, isEditor};
 
 	for (auto [ldm, list] :
 		  {std::make_pair(false, &levelInfo.standardLayers),

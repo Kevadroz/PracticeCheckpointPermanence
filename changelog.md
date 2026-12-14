@@ -1,3 +1,6 @@
+## Unreleased
+- Fix editor levels failing to export from the checkpoint manager \[[Issue #76](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/76)\]
+
 ## 2.0.0-beta.4 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.4) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.4) )
 - Fix 32 bit Android support \[[Issue #75](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/75)\]
 - Fix ghost activated checkpoints not being removable with the ui buttons \[[Issue #75](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/75)\]

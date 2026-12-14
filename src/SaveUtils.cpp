@@ -71,24 +71,32 @@ bool internalExportLayers(
 	if (!isEditor)
 		metadata.set("level-id", levelID);
 
-	zip.add("metadata.json", metadata.dump()).inspectErr(exportErrorHandler);
+	if (
+		zip.add("metadata.json", metadata.dump())
+			.inspectErr(exportErrorHandler)
+			.isErr()
+	)
+		return false;
 
 	for (auto [layers, ldm] :
 		  {std::make_pair(standardLayers, false),
 			std::make_pair(ldmLayers, true)}) {
 		unsigned int zipIndex = 0;
 		for (auto [index, info] : layers) {
-			std::vector<unsigned char> data =
-				asp::fs::read(
-					ModPlayLayer::getSavePath(levelID, isEditor, ldm, index)
-				)
-					.unwrap();
+			Result<std::vector<uint8_t>> dataResult = asp::fs::read(info.filePath);
+			if (dataResult.inspectErr(exportErrorHandler).isErr())
+				return false;
+			std::vector<unsigned char> data = dataResult.unwrap();
 
 			asp::fs::Path filename =
 				fmt::format("{}{}.pcp", ldm ? "ldm-" : "", zipIndex);
 
-			zip.add(filename.filename()->string(), data)
-				.inspectErr(exportErrorHandler);
+			if (
+				zip.add(filename.filename()->string(), data)
+					.inspectErr(exportErrorHandler)
+					.isErr()
+			)
+				return false;
 
 			zipIndex++;
 		}
@@ -258,7 +266,7 @@ void SaveUtils::exportLayers(LevelSaveInfo info) {
 			async::spawn(
 				[selected, selectedLdm, info] -> arc::Future<bool> {
 					file::FilePickOptions options = file::FilePickOptions{
-						info.levelName, {{"PCP Save Bundle", {"*.pcpb"}}}
+						info.levelName + ".pcpb", {{"PCP Save Bundle", {"*.pcpb"}}}
 					};
 
 					geode::Result<std::optional<asp::fs::Path>> result =
@@ -270,13 +278,19 @@ void SaveUtils::exportLayers(LevelSaveInfo info) {
 					if (!pick.has_value())
 						co_return false;
 
-					if (!internalExportLayers(
-							 pick.value(), info.levelID, info.levelName, info.isEditor,
-							 selected, selectedLdm
-						 ))
-						co_return false;
+					auto [tx, tr] = arc::oneshot::channel<bool>();
 
-					co_return true;
+					queueInMainThread([pick = pick.value(), info, selected,
+											 selectedLdm, tx = std::move(tx)] {
+						bool result = internalExportLayers(
+							pick, info.levelID, info.levelName, info.isEditor,
+							selected, selectedLdm
+						);
+
+						tx.send(result).unwrap();
+					});
+
+					co_return (co_await tr.recv()).unwrapOr(false);
 				},
 				std::move(layerCallback)
 			);
