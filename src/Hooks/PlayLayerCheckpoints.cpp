@@ -81,15 +81,6 @@ void ModPlayLayer::switchCurrentCheckpoint(
 			return;
 	}
 
-	if (!noVisualUpdates && mod->getSettingValue<bool>("reset-attempts")) {
-		m_attempts = 0;
-		m_clicks = 0;
-		m_jumps = 0;
-	} else
-		m_attempts--;
-
-	m_level->setAttempts(m_level->m_attempts - 1);
-
 	if (!noVisualUpdates)
 		updateModUI();
 
@@ -109,6 +100,14 @@ void ModPlayLayer::switchCurrentCheckpoint(
 		immediateRestart = m_isPaused;
 
 	if (immediateRestart) {
+		if (!noVisualUpdates && mod->getSettingValue<bool>("reset-attempts")) {
+			m_attempts = 0;
+			m_clicks = 0;
+			m_jumps = 0;
+		} else
+			m_attempts--;
+		m_level->setAttempts(m_level->m_attempts - 1);
+
 		PlayLayer::resetLevel();
 		if (!noVisualUpdates && nextExists && nextCheckpoint->m_isDegraded)
 			startMusic();
