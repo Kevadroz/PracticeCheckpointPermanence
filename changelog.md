@@ -1,4 +1,5 @@
 ## Unreleased
+- Fix save importing placing the save file with the wrong level id
 - Fix attempt count being lowered incorrectly when switching checkpoints without restarting the attempt \[[Issue #77](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/77)\]
 
 ## 2.0.0-beta.5 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-beta.5) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-beta.5) )
