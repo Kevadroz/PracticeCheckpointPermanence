@@ -44,7 +44,8 @@ class $modify(ModPlayLayer, PlayLayer) {
 	// Custom
 	void registerKeybindListeners();
 	void updateModUI();
-	void updateCheckpointManager(bool fullUpdate = false, bool resetList = false);
+	void
+	updateCheckpointManager(bool fullUpdate = false, bool resetList = false);
 	void triggerHideMenuLayers();
 	bool isPersistentSystemActive();
 	bool isModUIVisible();
@@ -73,7 +74,7 @@ class $modify(ModPlayLayer, PlayLayer) {
 	void previousCheckpoint();
 	void switchCurrentCheckpoint(
 		unsigned int nextCheckpoint, bool ignoreLastCheckpoint = false,
-		bool noVisualUpdates = false
+		bool noVisualUpdates = false, bool noRestart = false
 	);
 	void switchGhostCheckpoint(
 		unsigned int nextCheckpoint, bool noVisualUpdates = false,

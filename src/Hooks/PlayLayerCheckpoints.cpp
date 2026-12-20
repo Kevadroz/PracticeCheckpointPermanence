@@ -17,7 +17,8 @@ void ModPlayLayer::previousCheckpoint() {
 
 // This may need a rewrite.
 void ModPlayLayer::switchCurrentCheckpoint(
-	unsigned int nextIndex, bool ignoreLastCheckpoint, bool noVisualUpdates
+	unsigned int nextIndex, bool ignoreLastCheckpoint, bool noVisualUpdates,
+	bool noRestart
 ) {
 	if (!isPersistentSystemActive())
 		return;
@@ -64,16 +65,22 @@ void ModPlayLayer::switchCurrentCheckpoint(
 	m_fields->m_activeCheckpoint = nextIndex;
 	switchGhostCheckpoint(0, false, false);
 
-	if (lastExists && lastCheckpoint->m_isDegraded)
+	if (
+		lastExists && lastCheckpoint->m_isDegraded &&
+		lastCheckpoint->m_fallbackData.startPos == m_startPosObject
+	)
 		setActiveStartPosObject(nullptr);
 
-	if (nextExists && nextCheckpoint->m_isDegraded)
-		setActiveStartPosObject(nextCheckpoint->m_fallbackData.startPos);
+	if (nextExists)
+		setActiveStartPosObject(
+			nextCheckpoint->m_isDegraded ? nextCheckpoint->m_fallbackData.startPos
+												  : nullptr
+		);
 
 	Mod* mod = Mod::get();
 
 	if (
-		mod->getSettingValue<bool>("switch-in-out-normal-mode") &&
+		!noRestart && mod->getSettingValue<bool>("switch-in-out-normal-mode") &&
 		(nextIndex != 0) != m_isPracticeMode
 	) {
 		PlayLayer::togglePracticeMode(!m_isPracticeMode);
@@ -84,20 +91,22 @@ void ModPlayLayer::switchCurrentCheckpoint(
 	if (!noVisualUpdates)
 		updateModUI();
 
-	bool immediateRestart = false;
-	std::string irSetting =
-		mod->getSettingValue<std::string>("restart-on-switch");
-	if (irSetting == "Always")
-		immediateRestart = true;
-	else if (irSetting == "On Manager") {
-		if (CCScene* scene = CCScene::get())
-			for (CCNode* child : scene->getChildrenExt())
-				if (typeinfo_cast<CheckpointManager*>(child)) {
-					immediateRestart = true;
-					break;
-				}
-	} else if (irSetting == "On Pause")
-		immediateRestart = m_isPaused;
+	bool immediateRestart = noRestart;
+	if (!noRestart) {
+		std::string irSetting =
+			mod->getSettingValue<std::string>("restart-on-switch");
+		if (irSetting == "Always")
+			immediateRestart = true;
+		else if (irSetting == "On Manager") {
+			if (CCScene* scene = CCScene::get())
+				for (CCNode* child : scene->getChildrenExt())
+					if (typeinfo_cast<CheckpointManager*>(child)) {
+						immediateRestart = true;
+						break;
+					}
+		} else if (irSetting == "On Pause")
+			immediateRestart = m_isPaused;
+	}
 
 	if (immediateRestart) {
 		if (!noVisualUpdates && mod->getSettingValue<bool>("reset-attempts")) {

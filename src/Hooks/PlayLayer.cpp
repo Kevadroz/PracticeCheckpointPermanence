@@ -119,6 +119,18 @@ void ModPlayLayer::destructor() {
 }
 
 void ModPlayLayer::resetLevel() {
+	if (m_startPosObject != nullptr) {
+		bool startPosChanged = true;
+		for (auto checkpoint : CCArrayExt<PersistentCheckpoint*>(
+				  m_fields->m_persistentCheckpointArray
+			  ))
+			if (checkpoint->m_fallbackData.startPos == m_startPosObject)
+				startPosChanged = false;
+
+		if (startPosChanged)
+			switchCurrentCheckpoint(0, false, false, true);
+	}
+
 	PersistentCheckpoint* checkpoint = nullptr;
 	if (m_fields->m_loadError == LoadError::None && !isDegradedCheckpoint()) {
 		if (isPersistentSystemActive() && m_isPracticeMode) {
