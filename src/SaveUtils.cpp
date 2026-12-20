@@ -134,7 +134,8 @@ bool internalImportLayers(asp::fs::PathView path) {
 
 	int levelID = INT_MIN;
 	if (!isEditor) {
-		IMPORT_VALUE(metadata, levelID, int, "level-id");
+		IMPORT_VALUE(metadata, levelID0, int, "level-id");
+		levelID = levelID0;
 	}
 
 	IMPORT_VALUE(metadata, levelName, std::string, "level-name");
