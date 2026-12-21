@@ -1,4 +1,4 @@
-## Unreleased
+## 2.0.0-prerelease.2 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.2) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.2) )
 - Fixed levels that start at a startpos crashing the game \[[Issue #81](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/81)\]
 
 ## 2.0.0-prerelease.1 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.1) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.1) )
