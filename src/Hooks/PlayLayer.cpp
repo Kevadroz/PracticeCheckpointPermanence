@@ -121,7 +121,8 @@ void ModPlayLayer::destructor() {
 void ModPlayLayer::resetLevel() {
 	if (
 		m_startPosObject != nullptr &&
-		m_fields->m_persistentCheckpointArray != nullptr
+		m_fields->m_persistentCheckpointArray != nullptr &&
+		m_fields->m_activeCheckpoint > 0
 	) {
 		bool startPosChanged = true;
 		for (PersistentCheckpoint* checkpoint : CCArrayExt<PersistentCheckpoint*>(
