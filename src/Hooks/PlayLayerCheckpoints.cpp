@@ -113,9 +113,10 @@ void ModPlayLayer::switchCurrentCheckpoint(
 			m_attempts = 0;
 			m_clicks = 0;
 			m_jumps = 0;
-		} else
+		} else if (!m_playerDied)
 			m_attempts--;
-		m_level->setAttempts(m_level->m_attempts - 1);
+		if (!m_playerDied)
+			m_level->setAttempts(m_level->m_attempts - 1);
 
 		PlayLayer::resetLevel();
 		if (!noVisualUpdates && nextExists && nextCheckpoint->m_isDegraded)

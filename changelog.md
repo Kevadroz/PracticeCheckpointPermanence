@@ -1,3 +1,6 @@
+## Unreleased
+- Fixed attempt count being lowered incorrectly when switching checkpoints while dead \[[Issue #77](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/77)\]
+
 ## 2.0.0-prerelease.3 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.3) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.3) )
 - Fixed practice checkpoints being cleared when starting from a startpos \[[Issue #82](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/82)\]
 
