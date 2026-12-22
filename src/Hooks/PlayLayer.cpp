@@ -113,11 +113,6 @@ void ModPlayLayer::setupHasCompleted() {
 	updateModUI();
 }
 
-void ModPlayLayer::destructor() {
-	unloadPersistentCheckpoints();
-	PlayLayer::~PlayLayer();
-}
-
 void ModPlayLayer::resetLevel() {
 	if (
 		m_startPosObject != nullptr &&

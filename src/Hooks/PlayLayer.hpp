@@ -31,7 +31,6 @@ class $modify(ModPlayLayer, PlayLayer) {
 	// Hooks
 	bool init(GJGameLevel* level, bool dontCreateObjects);
 	void setupHasCompleted();
-	void destructor();
 
 	void resetLevel();
 	void loadFromCheckpoint(CheckpointObject* p0);
