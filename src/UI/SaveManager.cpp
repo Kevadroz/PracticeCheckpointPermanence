@@ -1,5 +1,8 @@
 #include "SaveManager.hpp"
+#include "../Hooks/PlayLayer.hpp"
 #include "ListMenu.hpp"
+
+#include <cvolton.level-id-api/EditorIDs.hpp>
 
 #include <asp/fs/fs.hpp>
 
@@ -344,6 +347,21 @@ CCNode* SaveManager::createLevelCell(LevelSaveInfo info) {
 				createList();
 
 			updateGeneralInfoUI();
+
+			if (
+				ModPlayLayer* playLayer =
+					static_cast<ModPlayLayer*>(PlayLayer::get())
+			)
+				if (
+					(playLayer->m_level->m_levelType == GJLevelType::Editor
+						 ? EditorIDs::getID(playLayer->m_level)
+						 : playLayer->m_level->m_levelID) == info.levelID
+				) {
+					playLayer->updateSaveLayerCount();
+					playLayer->unloadPersistentCheckpoints();
+					playLayer->updateModUI();
+					playLayer->updateCheckpointManager(true, true);
+				}
 		}
 	);
 	removeBtn->setID("remove");

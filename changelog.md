@@ -1,3 +1,7 @@
+## 2.0.0-prerelease.5 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.5) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.5) )
+- Added links for a website (not up yet) and the discord server
+- Fixed the Save Manager causing a desync if it deletes the current level
+
 ## 2.0.0-prerelease.4 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.4) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.4) )
 - Fixed attempt count being lowered incorrectly when switching checkpoints while dead \[[Issue #77](https://github.com/Kevadroz/PracticeCheckpointPermanence/issues/77)\]
 - Remove redundant code that created trouble for mod compatibility

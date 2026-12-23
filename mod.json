@@ -7,11 +7,12 @@
 	},
 	"id": "kevadroz.practicecheckpointpermanence",
 	"name": "Practice Checkpoint Permanence",
-	"version": "v2.0.0-prerelease.4",
+	"version": "v2.0.0-prerelease.5",
 	"developer": "Kevadroz",
 	"description": "Make checkpoints that persist across sessions",
 	"links": {
-		"source": "https://github.com/Kevadroz/PracticeCheckpointPermanence"
+		"source": "https://github.com/Kevadroz/PracticeCheckpointPermanence",
+		"community": "https://discord.gg/akBuAaqHx4"
 	},
 	"tags": [
 		"gameplay",
