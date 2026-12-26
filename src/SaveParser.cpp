@@ -129,6 +129,7 @@ bool SaveParser::isErrorFallbackCapable(LoadError error) {
 	case LoadError::GameVersionMismatch:
 	case LoadError::LevelVersionMismatch:
 	case LoadError::OtherPlatform:
+	case LoadError::LevelIDMismatch:
 	case LoadError::LDMMismatch:
 	case LoadError::ForcedFallback:
 		return true;
