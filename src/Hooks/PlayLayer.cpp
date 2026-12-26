@@ -191,11 +191,12 @@ void ModPlayLayer::loadFromCheckpoint(CheckpointObject* checkpoint) {
 //
 // (2.2091) Windows: inlined on PauseLayer::onPracticeMode
 void ModPlayLayer::togglePracticeMode(bool enabled) {
+	handlePreTogglePracticeMode(enabled);
 	PlayLayer::togglePracticeMode(enabled);
-	handleTogglePracticeMode(enabled);
+	handlePostTogglePracticeMode(enabled);
 }
 
-void ModPlayLayer::handleTogglePracticeMode(bool enabled) {
+void ModPlayLayer::handlePreTogglePracticeMode(bool enabled) {
 	if (m_fields->m_persistentCheckpointArray == nullptr)
 		return;
 
@@ -212,8 +213,6 @@ void ModPlayLayer::handleTogglePracticeMode(bool enabled) {
 				m_fields->m_activeCheckpoint = 0;
 			}
 		}
-		updateModUI();
-
 		return;
 	}
 
@@ -222,6 +221,11 @@ void ModPlayLayer::handleTogglePracticeMode(bool enabled) {
 		deserializeCheckpoints();
 	} else
 		unloadPersistentCheckpoints();
+}
+
+void ModPlayLayer::handlePostTogglePracticeMode(bool enabled) {
+	if (m_fields->m_persistentCheckpointArray == nullptr)
+		return;
 
 	updateModUI();
 }

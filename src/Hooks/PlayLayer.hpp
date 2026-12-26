@@ -36,7 +36,8 @@ class $modify(ModPlayLayer, PlayLayer) {
 	void loadFromCheckpoint(CheckpointObject* p0);
 
 	void togglePracticeMode(bool enabled);
-	void handleTogglePracticeMode(bool enabled);
+	void handlePreTogglePracticeMode(bool enabled);
+	void handlePostTogglePracticeMode(bool enabled);
 
 	void storeCheckpoint(CheckpointObject* p0);
 

@@ -83,7 +83,10 @@ void ModPauseLayer::customSetup() {
 
 #ifdef GEODE_WINDOWS
 void ModPauseLayer::onPracticeMode(CCObject* sender) {
+	ModPlayLayer* playLayer = static_cast<ModPlayLayer*>(PlayLayer::get());
+
+	playLayer->handlePreTogglePracticeMode(true);
 	PauseLayer::onPracticeMode(sender);
-	static_cast<ModPlayLayer*>(PlayLayer::get())->handleTogglePracticeMode(true);
+	playLayer->handlePostTogglePracticeMode(true);
 }
 #endif
