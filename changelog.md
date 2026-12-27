@@ -1,5 +1,6 @@
 ## Unreleased
 - Fixed exiting practice mode while a degraded chackpoint is active restarting from the checkpoint.
+- Degraded checkpoint improvementes (restart stuff + camera position)
 - Enable fallback mode for load errors caused level ID mismatches
 
 ## 2.0.0-prerelease.5 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.5) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.5) )

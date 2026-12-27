@@ -56,10 +56,12 @@ void PersistentCheckpoint::storeData(
 		m_fallbackData.p2Ground = p2Checkpoint->m_touchingGround;
 	}
 
-	m_fallbackData.cameraPosition =
-		playLayer->m_gameState.m_cameraPosition +
-		ccp(playLayer->m_cameraWidth / 2, playLayer->m_cameraHeight / 2);
-	//  Custom Data end
+	m_fallbackData.cameraPosition = ccp(
+		checkpoint->m_gameState.m_cameraPosition.x + playLayer->m_cameraWidth / 2,
+		checkpoint->m_gameState.m_flyGroundActive
+			? checkpoint->m_gameState.m_flyCameraTargetY
+			: checkpoint->m_gameState.m_cameraCenterY
+	);
 
 	startPos->setSettings(spSettings);
 	m_fallbackData.startPos = startPos;

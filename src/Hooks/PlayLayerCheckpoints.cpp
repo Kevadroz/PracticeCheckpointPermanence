@@ -119,8 +119,12 @@ void ModPlayLayer::switchCurrentCheckpoint(
 			m_level->setAttempts(m_level->m_attempts - 1);
 
 		PlayLayer::resetLevel();
-		if (!noVisualUpdates && nextExists && nextCheckpoint->m_isDegraded)
+		if (!noVisualUpdates && nextExists && nextCheckpoint->m_isDegraded) {
+			updateVisibility(0.f);
+			updateCamera(0.f);
+			updateTestModeLabel();
 			startMusic();
+		}
 		triggerHideMenuLayers();
 	}
 }
