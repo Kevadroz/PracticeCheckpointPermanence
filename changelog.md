@@ -1,3 +1,7 @@
+## Unreleased
+- Fixed some GD settings being overriden by the persistent checkpoints
+- Added an experimental setting to update the player colors stored in a checkpoint to the current ones by recreating all colors from a startpos
+
 ## 2.0.0-prerelease.6 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.6) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.6) )
 - Fixed exiting practice mode while a degraded checkpoint is active restarting from the checkpoint.
 - Degraded checkpoint improvements (restart stuff + camera position)

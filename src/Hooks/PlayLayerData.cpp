@@ -97,6 +97,8 @@ void ModPlayLayer::deserializeCheckpoints(bool ignoreVerification) {
 		checkpoint->setupPhysicalObject();
 		storePersistentCheckpoint(checkpoint, false);
 	}
+
+	deserializePostprocess();
 }
 
 void ModPlayLayer::unloadPersistentCheckpoints() {
@@ -115,6 +117,47 @@ void ModPlayLayer::unloadPersistentCheckpoints() {
 		setActiveStartPosObject(nullptr);
 
 	m_fields->m_persistentCheckpointArray->removeAllObjects();
+}
+
+void ModPlayLayer::deserializePostprocess() {
+	GameManager* gm = GameManager::get();
+	bool defaultMiniIcon = gm->getGameVariable("0060");
+	bool swapColors = gm->getGameVariable("0061");
+	bool switchDashFireColor = gm->getGameVariable("0062");
+
+	for (PersistentCheckpoint* pCheckpoint : CCArrayExt<PersistentCheckpoint>(
+			  m_fields->m_persistentCheckpointArray
+		  )) {
+		if (pCheckpoint->m_isDegraded)
+			continue;
+
+		CheckpointObject* checkpoint = pCheckpoint->m_checkpoint;
+		PlayerCheckpoint* p1 = checkpoint->m_player1Checkpoint;
+		PlayerCheckpoint* p2 = checkpoint->m_player2Checkpoint;
+
+		p1->m_defaultMiniIcon = defaultMiniIcon;
+		p1->m_swapColors = swapColors;
+		p1->m_switchDashFireColor = switchDashFireColor;
+		if (checkpoint->m_gameState.m_isDualMode && p2 != nullptr) {
+			p2->m_defaultMiniIcon = defaultMiniIcon;
+			p2->m_swapColors = swapColors;
+			p2->m_switchDashFireColor = switchDashFireColor;
+		}
+	}
+}
+
+void ModPlayLayer::recreateCheckpointColors(PersistentCheckpoint* pCheckpoint) {
+	loadStartPosObject(pCheckpoint->m_fallbackData.startPos);
+	CheckpointObject* checkpoint = createCheckpoint();
+	pCheckpoint->m_checkpoint->m_effectManagerState.m_colorActions =
+		checkpoint->m_effectManagerState.m_colorActions;
+	pCheckpoint->m_checkpoint->m_effectManagerState.m_pulseActions =
+		checkpoint->m_effectManagerState.m_pulseActions;
+	pCheckpoint->m_checkpoint->m_effectManagerState
+		.m_unorderedMapInt_vectorPulseEffectAction =
+		checkpoint->m_effectManagerState
+			.m_unorderedMapInt_vectorPulseEffectAction;
+	serializeCheckpoints();
 }
 
 asp::fs::Path ModPlayLayer::getSavePath() {

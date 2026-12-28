@@ -151,6 +151,32 @@ void ModPlayLayer::resetLevel() {
 		}
 	}
 
+	if (
+		checkpoint != nullptr && !checkpoint->m_isDegraded &&
+		Mod::get()->getSettingValue<bool>("recreate-player-colors")
+	) {
+		char found = 0;
+		GameManager* gm = GameManager::get();
+		for (CAState& color :
+			  checkpoint->m_checkpoint->m_effectManagerState.m_colorActions) {
+			if (color.m_colorID == 1005) {
+				if (color.m_color != gm->colorForIdx(gm->getPlayerColor())) {
+					recreateCheckpointColors(checkpoint);
+					break;
+				}
+				found++;
+			} else if (color.m_colorID == 1006) {
+				if (color.m_color != gm->colorForIdx(gm->getPlayerColor2())) {
+					recreateCheckpointColors(checkpoint);
+					break;
+				}
+				found++;
+			}
+			if (found >= 2)
+				break;
+		}
+	}
+
 	PlayLayer::resetLevel();
 
 	if (checkpoint != nullptr)

@@ -356,6 +356,17 @@
 			"category": "gameplay",
 			"migrate-from": "kevadroz.practicecheckpointpermanence/next_layer"
 		},
+		"title-experimental": {
+			"type": "title",
+			"name": "Experimental",
+			"description": "The following features are unfinished, don't work very well or have drawbacks, choose carefully what to enable."
+		},
+		"recreate-player-colors": {
+			"type": "bool",
+			"name": "Recreate Player Colors",
+			"description": "(Has drawbacks and it's incomplete) When switching to a checkpoint that was made with different player colors a startpos will be loaded and it's generated colors will be applied to the checkpoint. It's recommended to backup any save layer you use this on.",
+			"default": false
+		},
 		"title-debug": {
 			"type": "title",
 			"name": "Debug",
