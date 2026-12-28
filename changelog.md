@@ -1,4 +1,4 @@
-## Unreleased
+## 2.0.0-prerelease.7 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.7) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.7) )
 - Fixed some GD settings being overriden by the persistent checkpoints
 - Added an experimental setting to update the player colors stored in a checkpoint to the current ones by recreating all colors from a startpos
 
