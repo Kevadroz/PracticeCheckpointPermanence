@@ -17,8 +17,7 @@ void ModPlayLayer::previousCheckpoint() {
 
 // This may need a rewrite.
 void ModPlayLayer::switchCurrentCheckpoint(
-	unsigned int nextIndex, bool ignoreLastCheckpoint, bool noVisualUpdates,
-	bool noRestart
+	unsigned int nextIndex, bool ignoreLastCheckpoint, bool noRestart
 ) {
 	if (!isPersistentSystemActive())
 		return;
@@ -58,7 +57,7 @@ void ModPlayLayer::switchCurrentCheckpoint(
 	if (!ignoreLastCheckpoint && lastExists)
 		lastCheckpoint->toggleActive(false);
 
-	if (!noVisualUpdates && nextExists) {
+	if (nextExists) {
 		nextCheckpoint->toggleActive(true);
 	}
 
@@ -88,8 +87,7 @@ void ModPlayLayer::switchCurrentCheckpoint(
 			return;
 	}
 
-	if (!noVisualUpdates)
-		updateModUI();
+	updateModUI();
 
 	bool immediateRestart = noRestart;
 	if (!noRestart) {
@@ -109,17 +107,27 @@ void ModPlayLayer::switchCurrentCheckpoint(
 	}
 
 	if (immediateRestart) {
-		if (!noVisualUpdates && mod->getSettingValue<bool>("reset-attempts")) {
+		bool resetAttempts = mod->getSettingValue<bool>("reset-attempts");
+
+		int attempts = m_attempts;
+		SeedValueRSV lAttempts = m_level->m_attempts;
+		int pAttempts = m_level->m_practiceAttempts;
+
+		if (resetAttempts) {
 			m_attempts = 0;
 			m_clicks = 0;
 			m_jumps = 0;
-		} else if (!m_playerDied)
-			m_attempts--;
-		if (!m_playerDied)
-			m_level->setAttempts(m_level->m_attempts - 1);
+		}
 
 		PlayLayer::resetLevel();
-		if (!noVisualUpdates && nextExists && nextCheckpoint->m_isDegraded) {
+
+		if (!resetAttempts && !m_playerDied) {
+			m_attempts = attempts;
+			m_level->m_attempts = lAttempts;
+			m_level->m_practiceAttempts = pAttempts;
+		}
+
+		if (nextExists && nextCheckpoint->m_isDegraded) {
 			updateVisibility(0.f);
 			updateCamera(0.f);
 			updateTestModeLabel();

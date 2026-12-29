@@ -127,7 +127,7 @@ void ModPlayLayer::resetLevel() {
 				startPosChanged = false;
 
 		if (startPosChanged)
-			switchCurrentCheckpoint(0, false, false, true);
+			switchCurrentCheckpoint(0, false, true);
 	}
 
 	PersistentCheckpoint* checkpoint = nullptr;

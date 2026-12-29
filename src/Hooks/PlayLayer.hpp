@@ -77,7 +77,7 @@ class $modify(ModPlayLayer, PlayLayer) {
 	void previousCheckpoint();
 	void switchCurrentCheckpoint(
 		unsigned int nextCheckpoint, bool ignoreLastCheckpoint = false,
-		bool noVisualUpdates = false, bool noRestart = false
+		bool noRestart = false
 	);
 	void switchGhostCheckpoint(
 		unsigned int nextCheckpoint, bool noVisualUpdates = false,
