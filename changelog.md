@@ -1,4 +1,5 @@
 ## Unreleased
+- The export and import buttons now start the file picker in the home directory (also fixed a crash on mac when pressing the export buttons due to a Geode bug)
 - Fixed the "Reset on Switch" setting causing a softlock when switching from the End Screen
 
 ## 2.0.0-prerelease.8 ( [Release](https://github.com/Kevadroz/PracticeCheckpointPermanence/releases/tag/v2.0.0-prerelease.8) | [Source](https://github.com/Kevadroz/PracticeCheckpointPermanence/tree/v2.0.0-prerelease.8) )

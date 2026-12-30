@@ -266,11 +266,15 @@ void SaveUtils::exportLayers(LevelSaveInfo info) {
 		) {
 			async::spawn(
 				[selected, selectedLdm, info] -> arc::Future<bool> {
+					asp::fs::Path homeDir =
+						asp::fs::Path::home().or_(asp::fs::Path::cwd()).unwrapOr("");
+
 					file::FilePickOptions options = file::FilePickOptions{
-						info.levelName + ".pcpb", {{"PCP Save Bundle", {"*.pcpb"}}}
+						homeDir.append(info.levelName + ".pcpb"),
+						{{"PCP Save Bundle", {"*.pcpb"}}}
 					};
 
-					geode::Result<std::optional<asp::fs::Path>> result =
+					file::PickResult result =
 						co_await file::pick(file::PickMode::SaveFile, options);
 
 					std::optional<asp::fs::Path> pick =
@@ -303,10 +307,11 @@ void SaveUtils::importLayers() {
 	async::spawn(
 		[] -> arc::Future<std::optional<asp::fs::Path>> {
 			file::FilePickOptions options = file::FilePickOptions{
-				std::nullopt, {{"PCP Save Bundle", {"*.pcpb"}}}
+				asp::fs::Path::home().or_(asp::fs::Path::cwd()).ok(),
+				{{"PCP Save Bundle", {"*.pcpb"}}}
 			};
 
-			geode::Result<std::optional<asp::fs::Path>> result =
+			file::PickResult result =
 				co_await file::pick(file::PickMode::OpenFile, options);
 
 			std::optional<asp::fs::Path> pick = result.unwrapOr(std::nullopt);
