@@ -10,4 +10,4 @@ A mod about saving and loading checkpoints.
 
 [More info](about.md).
 
-Licensed under GPLv3 or later.
+Licensed under LGPLv3 or later.
