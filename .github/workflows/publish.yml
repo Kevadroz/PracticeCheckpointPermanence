@@ -1,0 +1,27 @@
+name: Publish to Geode Index
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Get Geode publishing token
+        id: auth
+        run: |
+          OIDC=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.geode-sdk.org" | jq -r .value)
+          TOKEN=$(curl -sf -X POST https://api.geode-sdk.org/v1/oidc/exchange \
+            -H "Content-Type: application/json" \
+            -d "{\"token\":\"$OIDC\",\"mod_id\":\"kevadroz.practicecheckpointpermanence\"}" | jq -r .payload)
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+      - name: Submit version
+        run: |
+          curl -sf -X POST https://api.geode-sdk.org/v1/mods/kevadroz.practicecheckpointpermanence/versions \
+            -H "Authorization: Bearer ${{ steps.auth.outputs.token }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"download_link\":\"https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/kevadroz.practicecheckpointpermanence.geode\"}"
