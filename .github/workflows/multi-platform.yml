@@ -31,6 +31,8 @@ jobs:
           upload: true
           build-config: RelWithDebInfo
           export-debug: true
+          export-symbols: true
+          export-pdb: true
           bundle-pdb: true
 
   merge:
